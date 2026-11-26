@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Running 25.6 GB BF16 Video DiTs in 1.8 GB VRAM: CUDA Stream Races, In-Place MMDiT Mutations, and Zero-DMA Caching — Martian Academy</title>
+  <meta name="description" content="How we decoupled Peak GPU Memory from 14B–33B diffusion model size on CUDA and Apple Silicon MLX without 4-bit quantization — including two subtle PyTorch allocator and MMDiT bugs we hit along the way." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="theme-color" content="#181110" />
+  <link rel="canonical" href="https://martianacademy.github.io/articles/running-25gb-bf16-video-dits-in-1-8gb-vram/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="alternate" type="application/rss+xml" title="Martian Academy Engineering RSS" href="https://martianacademy.github.io/feed.xml" />
+
+  <meta property="og:site_name" content="Martian Academy" />
+  <meta property="og:title" content="Running 25.6 GB BF16 Video DiTs in 1.8 GB VRAM: CUDA Stream Races, In-Place MMDiT Mutations, and Zero-DMA Caching — Martian Academy" />
+  <meta property="og:description" content="How we decoupled Peak GPU Memory from 14B–33B diffusion model size on CUDA and Apple Silicon MLX without 4-bit quantization — including two subtle PyTorch allocator and MMDiT bugs we hit along the way." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://martianacademy.github.io/articles/running-25gb-bf16-video-dits-in-1-8gb-vram/" />
+  <meta property="og:image" content="https://martianacademy.github.io/assets/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="article:published_time" content="2026-11-27T00:00:00Z" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@AcademyMartian" />
+  <meta name="twitter:creator" content="@AcademyMartian" />
+  <meta name="twitter:title" content="Running 25.6 GB BF16 Video DiTs in 1.8 GB VRAM: CUDA Stream Races, In-Place MMDiT Mutations, and Zero-DMA Caching — Martian Academy" />
+  <meta name="twitter:description" content="How we decoupled Peak GPU Memory from 14B–33B diffusion model size on CUDA and Apple Silicon MLX without 4-bit quantization — including two subtle PyTorch allocator and MMDiT bugs we hit along the way." />
+  <meta name="twitter:image" content="https://martianacademy.github.io/assets/og-cover.png" />
+
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Running 25.6 GB BF16 Video DiTs in 1.8 GB VRAM: CUDA Stream Races, In-Place MMDiT Mutations, and Zero-DMA Caching",
+    "description": "How we decoupled Peak GPU Memory from 14B–33B diffusion model size on CUDA and Apple Silicon MLX without 4-bit quantization — including two subtle PyTorch allocator and MMDiT bugs we hit along the way.",
+    "datePublished": "2026-11-27",
+    "dateModified": "2026-11-27",
+    "author": {
+      "@type": "Person",
+      "name": "Suru · Martian Academy",
+      "url": "https://github.com/martianacademy"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Martian Academy",
+      "url": "https://martianacademy.github.io",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://martianacademy.github.io/assets/favicon.svg"
+      }
+    },
+    "mainEntityOfPage": "https://martianacademy.github.io/articles/running-25gb-bf16-video-dits-in-1-8gb-vram/",
+    "image": "https://martianacademy.github.io/assets/og-cover.png",
+    "keywords": "PyTorch, CUDA, Diffusion, Apple MLX, ComfyUI, Systems Engineering"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://martianacademy.github.io/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Articles",
+        "item": "https://martianacademy.github.io/articles/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Running 25.6 GB BF16 Video DiTs in 1.8 GB VRAM: CUDA Stream Races, In-Place MMDiT Mutations, and Zero-DMA Caching",
+        "item": "https://martianacademy.github.io/articles/running-25gb-bf16-video-dits-in-1-8gb-vram/"
+      }
+    ]
+  }
+]
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand-link" href="/">
+        <img src="/assets/favicon.svg" alt="Martian Academy geometric emblem" width="32" height="32" />
+        <span>Martian Academy</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#projects">Projects</a>
+        <a href="/articles/" aria-current="page">Engineering Articles</a>
+        <a href="/feed.xml">RSS</a>
+        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a>
+        <a href="https://x.com/AcademyMartian" rel="noopener">X</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <article class="article-shell" itemscope itemtype="https://schema.org/TechArticle">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <a href="/articles/">Engineering Articles</a> / <span>running-25gb-bf16-video-dits-in-1-8gb-vram</span>
+      </nav>
+      <header class="article-header">
+        <div class="article-meta">
+          <time datetime="2026-11-27" itemprop="datePublished">2026-11-27</time>
+          <span>·</span>
+          <span>6 min read</span>
+          <span>·</span>
+          <span itemprop="author">Suru · Martian Academy</span>
+        </div>
+        <h1 itemprop="headline">Running 25.6 GB BF16 Video DiTs in 1.8 GB VRAM: CUDA Stream Races, In-Place MMDiT Mutations, and Zero-DMA Caching</h1>
+        <p class="hero-lead" itemprop="description">How we decoupled Peak GPU Memory from 14B–33B diffusion model size on CUDA and Apple Silicon MLX without 4-bit quantization — including two subtle PyTorch allocator and MMDiT bugs we hit along the way.</p>
+        <div class="tag-list"><span class="pill pill-accent">PyTorch</span><span class="pill pill-accent">CUDA</span><span class="pill pill-accent">Diffusion</span><span class="pill pill-accent">Apple MLX</span><span class="pill pill-accent">ComfyUI</span><span class="pill pill-accent">Systems Engineering</span></div>
+      </header>
+      <div class="article-body" itemprop="articleBody">
+<p>Large video and image Diffusion Transformers (<code>Wan2.1-14B</code>, full BF16 <code>HunyuanVideo-13B</code>, <code>FLUX.1</code>, <code>MiniMax-H3</code>, and <code>Z-Image-Turbo</code>) routinely exceed the VRAM of consumer GPUs and Unified Memory laptops. While 4-bit quantization shrinks weights, it often introduces severe spatial and temporal degradation on diffusion backbones.</p>
+<p>This engineering note documents the exact memory bottlenecks we measured, two silent numerical bugs uncovered during real-hardware testing, one popular attention optimization that failed our benchmark gate, and the measured latency/VRAM trade-offs implemented in <a href="https://github.com/martianacademy/phobos-stream" rel="noopener">PhobosStream</a> (<code>v0.5.0</code>) and <a href="https://github.com/martianacademy/ComfyUI-PhobosStream" rel="noopener">ComfyUI-PhobosStream</a>.</p>
+<h2 id="1-problem-statement-why-stage-offload-and-native-lowvram-still-hit-hardware-walls">1. Problem Statement: Why Stage Offload and Native <code>--lowvram</code> Still Hit Hardware Walls</h2>
+<p>Even after isolating <code>Text Encoder -&gt; DiT -&gt; Tiled VAE</code> into three sequential execution stages with explicit allocator flushes between stages, four concrete limits remain:</p>
+<ol><li><strong>Full BF16 MMDiT checkpoints exceed 24 GB GPUs:</strong> Full BF16 <code>HunyuanVideo-13B</code> (<code>20 double_blocks + 40 single_blocks</code>) occupies <code>25.64 GB</code> on disk. Under an enforced <code>24.0 GiB</code> ceiling (RTX 3090 / 4090 class), standard GPU loading crashes immediately with <code>CUDA OutOfMemoryError</code> at <code>24.48 GiB</code>.</li><li><strong>Synchronous layer shuttling keeps VRAM high and stalls on PCIe:</strong> On <code>Wan2.1-T2V-14B FP8</code> (<code>14.29 GB</code>, 40 blocks, <code>832x480 x 17</code> frames, 12 steps) on a <code>14.58 GiB</code> NVIDIA Tesla T4, ComfyUI's native <code>--lowvram</code> peaks at <strong><code>14,135.9 MB</code> (<code>13.80 GiB</code>)</strong> and takes <strong><code>180.73 s</code> (<code>15.06 s/step</code>)</strong>.</li><li><strong>3D / ViT3D Video VAEs crash Stage 3:</strong> <code>MiniMax-H3</code>'s 36-block <code>4.85 GB</code> <code>ViT3D</code> Video VAE decoding <code>141</code> frames (<code>736x416</code>) crashes a <code>14.5 GiB</code> T4 (<code>&gt; 14,300.8 MB</code>) because all 36 decoder blocks, unused encoder weights, and multi-tile spatial row buffers remain resident together.</li><li><strong>4-bit quantization degrades DiT image quality:</strong> On a <code>19.5 GB</code> <code>Z-Image-Turbo BF16 + Qwen 3.4B + VAE</code> suite (<code>1024x1024</code>, 8 steps), <code>Q4</code> quantization reduced Metal memory to <code>4.81 GB</code>, but dropped PSNR to <strong><code>19.25 dB</code> (<code>16.22 px</code> MAE)</strong> compared to full BF16.</li></ol>
+<h2 id="2-solution-layer-1-async-double-buffered-pcie-streaming-and-the-cudacachingallocator-race">2. Solution Layer 1: Async Double-Buffered PCIe Streaming and the <code>CUDACachingAllocator</code> Race</h2>
+<p>To decouple Peak VRAM from model size while preserving exact BF16/FP8 weights:</p>
+<ul><li>Repeating transformer blocks are discovered automatically, materialized into <strong>4-thread parallel pinned host RAM</strong> (<code>pin_memory</code>), and replaced on GPU with 0-element placeholder tensors.</li><li>A dedicated CUDA <code>prefetch_stream</code> copies <code>block[i+1]</code> asynchronously while the default <code>compute_stream</code> executes <code>block[i]</code>.</li></ul>
+<h3 id="bug-1-silent-gemm-weight-corruption-max-abs-diff-9-656">Bug 1: Silent GEMM Weight Corruption (<code>max_abs_diff = 9.656</code>)</h3>
+<p>In early CUDA benchmarks on a 24-block FP16 DiT, streamed outputs randomly diverged from the monolithic reference (<code>max_abs_diff = 9.656</code>) without raising any CUDA error.</p>
+<p><strong>Root Cause:</strong> Prefetched weight tensors were allocated on <code>prefetch_stream</code>, consumed by matrix multiplications on <code>compute_stream</code>, and released in <code>block[i]</code>'s post-forward hook. Because PyTorch's <code>CUDACachingAllocator</code> tracks buffer liveness per-stream unless explicitly notified, <code>prefetch_stream</code> immediately recycled <code>block[i]</code>'s GPU memory block to DMA-overwrite <code>block[i+2]</code> <strong>while <code>compute_stream</code> was still mid-matmul on <code>block[i]</code></strong>.</p>
+<pre><code class="language-python"># Fix: bind prefetched tensor lifetime to compute_stream + 2-deep Event backpressure
+dev_tensor.record_stream(compute_stream)
+done_event = torch.cuda.Event()
+done_event.record(compute_stream)
+inflight_events.append(done_event)
+if len(inflight_events) &gt;= 2:
+    inflight_events.pop(0).synchronize()</code></pre>
+<p><strong>Verified Outcome:</strong> <code>max_abs_diff</code> dropped to <strong><code>0.0</code> (bit-exact)</strong>, Peak VRAM fell from <code>4,610.0 MB</code> to <strong><code>322.2 MB</code> (<code>93.0%</code> saved)</strong>, and 4-step latency measured <strong><code>1.074 s</code> vs <code>1.024 s</code> monolithic (<code>+4.9%</code> PCIe overhead)</strong>.</p>
+<h2 id="3-solution-layer-2-zero-dma-first-block-residual-caching-and-the-in-place-mmdit-trap">3. Solution Layer 2: Zero-DMA First-Block Residual Caching and the In-Place MMDiT Trap</h2>
+<p>First-Block / TeaCache methods always execute <code>block[0]</code>, measure the relative L1 change in <code>delta_0(t) = block_0(x_t) - x_t</code>, and reuse the previous step's residual <code>R_rest = out_final - out_0</code> when accumulated change stays below threshold <code>tau</code>.</p>
+<p>Coupling this cache directly to <code>TorchBlockStreamer</code> turns a compute optimization into a <strong>PCIe bandwidth optimization</strong>: on a cache hit, <code>skip_active = True</code> suppresses async DMA transfers for all <code>N - 1</code> skipped blocks.</p>
+<div class="table-wrap"><table><thead><tr><th><code>Wan2.1-14B FP8</code> (<code>832x480x17</code>, 12 Steps, Tesla T4)</th><th>Peak CUDA VRAM</th><th>VRAM Saved</th><th>12-Step Time (<code>s/step</code>)</th><th>Speedup</th><th>Fidelity (<code>PSNR / Cosine</code>)</th></tr></thead><tbody><tr><td>ComfyUI Native <code>--lowvram</code></td><td><code>14,135.9 MB</code></td><td><code>0.0%</code></td><td><code>180.73 s</code> (<code>15.06 s</code>)</td><td><code>1.00x</code></td><td>Reference</td></tr><tr><td>Phobos <code>cpu_offload</code> (<code>tau = 0.0</code>, Lossless)</td><td><code>1,808.2 MB</code></td><td><code>87.2%</code></td><td><code>178.83 s</code> (<code>14.90 s</code>)</td><td><code>1.01x</code></td><td><code>99.99 dB</code> (<code>1.0000</code> bit-exact)</td></tr><tr><td>Phobos + Zero-DMA FBCache (<code>tau = 0.12</code>)</td><td><code>1,960.5 MB</code></td><td><code>86.1%</code></td><td><code>120.39 s</code> (<code>10.03 s</code>)</td><td><code>1.50x</code></td><td><code>42.67 dB</code> (<code>0.9995</code> cos)</td></tr><tr><td>Phobos + Zero-DMA FBCache (<code>tau = 0.22</code>)</td><td><code>1,960.5 MB</code></td><td><code>86.1%</code></td><td><code>93.11 s</code> (<code>7.76 s</code>)</td><td><code>1.94x</code></td><td><code>35.91 dB</code> (<code>0.9973</code> cos)</td></tr></tbody></table></div>
+<h3 id="bug-2-dual-stream-mmdit-collapse-to-7-94-db-psnr-flux-1-amp-hunyuanvideo-13b">Bug 2: Dual-Stream MMDiT Collapse to <code>7.94 dB</code> PSNR (<code>FLUX.1</code> &amp; <code>HunyuanVideo-13B</code>)</h3>
+<p>Extending <code>FirstBlockResidualCache</code> to dual-stream MMDiTs (<code>double_blocks</code> returning <code>(img, txt)</code>, followed by <code>cat(txt, img)</code> and <code>single_blocks</code>) exposed two subtle traps:</p>
+<ol><li><strong>Leading text-refiner blocks:</strong> <code>HunyuanVideo</code> executes 2 <code>txt_in</code> token-refiner blocks before <code>double_blocks</code>. Leading pure-text groups must be excluded so <code>probe_block_index</code> lands on <code>double_blocks.0</code>.</li><li><strong>In-place <code>+=</code> residual zeroing:</strong> Our first <code>25.64 GB</code> BF16 <code>HunyuanVideo-13B</code> test skipped <code>7/12</code> steps unconditionally and collapsed to <code>7.94 dB</code> PSNR (<code>0.296</code> cosine similarity). Inspecting ComfyUI's <code>DoubleStreamBlock.forward</code> (<code>img += ...</code>, <code>txt += ...</code>) and <code>SingleStreamBlock.forward</code> (<code>x += ...</code>) revealed that both mutate inputs <strong>in-place</strong>. Capturing group entry anchors with <code>.detach()</code> without <code>.clone()</code> aliased storage with the mutated outputs, turning both <code>delta_0</code> and stored group residuals into exact zeros (<code>0.0</code>).</li></ol>
+<p>Snapshotting pre-call group entry tensors via <code>.detach().clone()</code> and popping group anchors immediately at group exit restored full MMDiT fidelity under an enforced <code>24.0 GiB</code> RTX 4090 cap:</p>
+<div class="table-wrap"><table><thead><tr><th><code>HunyuanVideo-13B</code> Full BF16 (<code>25.64 GB</code>, <code>24.0 GiB</code> Cap, 12 Steps)</th><th>Peak CUDA VRAM</th><th>VRAM vs Model</th><th>12-Step Time</th><th>Speedup</th><th>Fidelity (<code>PSNR / Cosine</code>)</th></tr></thead><tbody><tr><td>Stock <code>--highvram</code> / ComfyUI <code>--lowvram</code></td><td><code>&gt; 24,534.5 MB</code> (OOM)</td><td>Crash</td><td>—</td><td>—</td><td><code>CUDA OutOfMemoryError</code></td></tr><tr><td>Phobos <code>cpu_offload</code> (<code>tau = 0.0</code>, Lossless)</td><td><code>1,807.1 MB</code> (<code>1.76 GiB</code>)</td><td><code>-92.8%</code></td><td><code>12.12 s</code></td><td><code>1.00x</code></td><td><code>99.99 dB</code> (<code>1.0000</code> bit-exact)</td></tr><tr><td>Phobos + MMDiT FBCache (<code>tau = 0.12</code>)</td><td><code>1,861.5 MB</code> (<code>1.82 GiB</code>)</td><td><code>-92.6%</code></td><td><code>10.45 s</code></td><td><code>1.16x</code></td><td><code>36.85 dB</code> (<code>0.9950</code> cos)</td></tr><tr><td>Phobos + MMDiT FBCache (<code>tau = 0.18</code>)</td><td><code>1,861.5 MB</code> (<code>1.82 GiB</code>)</td><td><code>-92.6%</code></td><td><code>7.92 s</code></td><td><code>1.53x</code></td><td><code>28.05 dB</code> (<code>0.9616</code> cos)</td></tr></tbody></table></div>
+<h2 id="4-negative-benchmark-result-why-we-rejected-sageattention-1-0-6">4. Negative Benchmark Result: Why We Rejected <code>sageattention==1.0.6</code></h2>
+<p>Every candidate optimization had to pass a live hardware speed and PSNR gate before merging. When we benchmarked PyPI <code>sageattention==1.0.6</code> (Triton v1) against native PyTorch <code>2.11+cu128</code> SDPA on <code>49</code>-frame <code>Wan2.1-14B</code> (<code>20,280</code> tokens per head) on an A100:</p>
+<ul><li><strong>Native PyTorch 2.11 SDPA:</strong> <code>36.75 s</code> (<code>4.59 s/step</code>), <code>3,863.3 MB</code> (<code>3.77 GiB</code>) Peak VRAM, <code>99.99 dB</code> PSNR.</li><li><strong>PyPI <code>sageattention==1.0.6</code>:</strong> <code>39.90 s</code> (slower) and <code>23.95 dB</code> PSNR (lossy).</li></ul>
+<p>We rejected <code>sageattention==1.0.6</code> and shipped <code>PhobosAttentionFastpath</code> with only verified <strong>lossless (<code>0.0</code> diff)</strong> paths: <code>&lt;SM80</code> clamped BF16-to-FP16 fused SDPA (<code>-1.11 GiB</code> VRAM on Turing) and non-Flash query-chunked SDPA (<code>chunk_size=8192</code>).</p>
+<h2 id="5-apple-silicon-unified-memory-mlx-hybrid-residency-vs-pure-mmap-vs-q4">5. Apple Silicon Unified Memory (<code>MLX</code>): Hybrid Residency vs Pure <code>mmap</code> vs <code>Q4</code></h2>
+<p>On Unified Memory Macs, pinning the first <code>K</code> pre-fused (<code>QKV</code> + <code>W13</code>) BF16 blocks in Metal up to a fixed Unified Memory budget (<code>6 GB</code> or <code>8 GB</code>) and <code>mmap</code>-streaming only the remaining <code>N - K</code> overflow blocks beat 4-bit <code>Q4</code> in both speed and visual quality on an Apple M4 Max (<code>19.5 GB</code> <code>Z-Image-Turbo BF16 + Qwen 3.4B + VAE</code> at <code>1024x1024</code>, 8 steps):</p>
+<p><img src="/assets/martian-base-zimage.png" alt="1024x1024 Z-Image-Turbo Martian Base rendered via PhobosStream MLX hybrid_stream in 8.14 GB Peak Metal Memory at 38.18 dB PSNR" loading="lazy" /></p>
+<div class="table-wrap"><table><thead><tr><th>Apple Metal Execution Mode (<code>1024x1024</code>, 8 Steps)</th><th>Peak Metal RAM</th><th>Memory Saved</th><th>Denoise (<code>Wall</code>)</th><th>Quality (<code>PSNR</code>)</th></tr></thead><tbody><tr><td>Monolithic BF16</td><td><code>26,445.0 MB</code></td><td><code>0.0%</code></td><td><code>36.80 s</code> (<code>41.97 s</code>)</td><td>Reference BF16</td></tr><tr><td>Phobos 3-Stage + 4-bit <code>Q4</code></td><td><code>4,814.7 MB</code></td><td><code>81.8%</code></td><td><code>66.89 s</code> (<code>69.72 s</code>)</td><td><code>19.25 dB</code> (lossy)</td></tr><tr><td>Phobos Pure <code>mmap</code> <code>block_stream</code></td><td><code>1,601.0 MB</code></td><td><code>93.9%</code></td><td><code>71.45 s</code> (<code>75.04 s</code>)</td><td>Lossless BF16</td></tr><tr><td>Phobos <code>hybrid_stream</code> (<code>6 GB</code> Budget, 14/32 Resident)</td><td><code>6,068.5 MB</code></td><td><code>77.1%</code></td><td><code>50.69 s</code> (<code>54.05 s</code> w/ cache)</td><td><code>38.00 dB</code> (<code>+13.1 dB</code> over Q4)</td></tr><tr><td>Phobos <code>hybrid_stream</code> (<code>8 GB</code> Budget, 20/32 Resident)</td><td><code>8,138.8 MB</code></td><td><code>69.2%</code></td><td><code>49.57 s</code> (<code>54.60 s</code>)</td><td><code>38.18 dB</code> (<code>-50.4%</code> SSD reads)</td></tr></tbody></table></div>
+<h2 id="reproducible-code-amp-install">Reproducible Code &amp; Install</h2>
+<p>All benchmarks, streaming hooks, and ComfyUI nodes (<code>v0.5.0</code>) are open-source under the MIT license:</p>
+<ul><li><strong>PyPI:</strong> <code>pip install -U phobos-stream</code> (<a href="https://github.com/martianacademy/phobos-stream" rel="noopener">phobos-stream on GitHub</a>)</li><li><strong>Official Comfy Registry:</strong> <code>comfy node install comfyui-phobosstream</code> (<a href="https://github.com/martianacademy/ComfyUI-PhobosStream" rel="noopener">ComfyUI-PhobosStream on GitHub</a>)</li></ul>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Martian Academy · Open-Source AI Agent &amp; Low-VRAM Systems Engineering</span>
+      <span>
+        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a> ·
+        <a href="https://x.com/AcademyMartian" rel="noopener">@AcademyMartian</a> ·
+        <a href="/sitemap.xml">Sitemap</a> ·
+        <a href="/feed.xml">RSS Feed</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>

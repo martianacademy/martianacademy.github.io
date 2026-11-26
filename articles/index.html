@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering Articles — Martian Academy</title>
+  <meta name="description" content="Systems engineering problem-and-solution articles on Zero-VRAM Diffusion Transformers, Sparse MoE LLMs, CUDA Triton, and Apple Silicon MLX." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="theme-color" content="#181110" />
+  <link rel="canonical" href="https://martianacademy.github.io/articles/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="alternate" type="application/rss+xml" title="Martian Academy Engineering RSS" href="https://martianacademy.github.io/feed.xml" />
+
+  <meta property="og:site_name" content="Martian Academy" />
+  <meta property="og:title" content="Engineering Articles — Martian Academy" />
+  <meta property="og:description" content="Systems engineering problem-and-solution articles on Zero-VRAM Diffusion Transformers, Sparse MoE LLMs, CUDA Triton, and Apple Silicon MLX." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://martianacademy.github.io/articles/" />
+  <meta property="og:image" content="https://martianacademy.github.io/assets/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@AcademyMartian" />
+  <meta name="twitter:creator" content="@AcademyMartian" />
+  <meta name="twitter:title" content="Engineering Articles — Martian Academy" />
+  <meta name="twitter:description" content="Systems engineering problem-and-solution articles on Zero-VRAM Diffusion Transformers, Sparse MoE LLMs, CUDA Triton, and Apple Silicon MLX." />
+  <meta name="twitter:image" content="https://martianacademy.github.io/assets/og-cover.png" />
+
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  "name": "Martian Academy Engineering Articles",
+  "url": "https://martianacademy.github.io/articles/",
+  "description": "Deep-dive systems engineering writeups on CUDA, Apple MLX, Sparse MoE paging, and Zero-VRAM Diffusion Transformers."
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand-link" href="/">
+        <img src="/assets/favicon.svg" alt="Martian Academy geometric emblem" width="32" height="32" />
+        <span>Martian Academy</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#projects">Projects</a>
+        <a href="/articles/" aria-current="page">Engineering Articles</a>
+        <a href="/feed.xml">RSS</a>
+        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a>
+        <a href="https://x.com/AcademyMartian" rel="noopener">X</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <div class="container">
+        <span class="eyebrow">Systems Engineering Notes</span>
+        <h1>Problem &amp; Solution Deep-Dives</h1>
+        <p class="hero-lead">Empirical hardware benchmarks, GPU memory allocator investigations, CUDA Triton &amp; Apple Metal kernels, and zero-VRAM inference architectures — zero marketing fluff.</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <div class="article-list">
+      <article class="article-card">
+        <div class="article-meta">
+          <time datetime="2026-11-27">2026-11-27</time>
+          <span>·</span>
+          <span>6 min read</span>
+        </div>
+        <h2><a href="/articles/running-25gb-bf16-video-dits-in-1-8gb-vram/">Running 25.6 GB BF16 Video DiTs in 1.8 GB VRAM: CUDA Stream Races, In-Place MMDiT Mutations, and Zero-DMA Caching</a></h2>
+        <p class="article-summary">How we decoupled Peak GPU Memory from 14B–33B diffusion model size on CUDA and Apple Silicon MLX without 4-bit quantization — including two subtle PyTorch allocator and MMDiT bugs we hit along the way.</p>
+        <div class="tag-list"><span class="pill">PyTorch</span><span class="pill">CUDA</span><span class="pill">Diffusion</span><span class="pill">Apple MLX</span><span class="pill">ComfyUI</span><span class="pill">Systems Engineering</span></div>
+        <a href="/articles/running-25gb-bf16-video-dits-in-1-8gb-vram/"><strong>Read full problem &amp; solution breakdown →</strong></a>
+      </article>
+      <article class="article-card">
+        <div class="article-meta">
+          <time datetime="2026-11-26">2026-11-26</time>
+          <span>·</span>
+          <span>3 min read</span>
+        </div>
+        <h2><a href="/articles/streaming-35b-sparse-moe-in-3-8gb-vram/">Streaming 35B Sparse MoE LLMs (67 GiB BF16, 10,240 Experts) in 3.8 GiB VRAM: Fused Triton Q4 GEMV and Merkle Paging</a></h2>
+        <p class="article-summary">How DeimosStream runs 35B Qwen3.6-35B-A3B inside 3.77–5.35 GiB CUDA VRAM and OLMoE-1B-7B in 1.06 GiB Apple Metal memory with 40.85x faster fused Triton Q4 kernels, SHA-256 Merkle proofs, and 0.0 logit drift.</p>
+        <div class="tag-list"><span class="pill">Sparse MoE</span><span class="pill">CUDA Triton</span><span class="pill">Apple MLX</span><span class="pill">C++17</span><span class="pill">LLM Inference</span><span class="pill">Cryptography</span></div>
+        <a href="/articles/streaming-35b-sparse-moe-in-3-8gb-vram/"><strong>Read full problem &amp; solution breakdown →</strong></a>
+      </article></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Martian Academy · Open-Source AI Agent &amp; Low-VRAM Systems Engineering</span>
+      <span>
+        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a> ·
+        <a href="https://x.com/AcademyMartian" rel="noopener">@AcademyMartian</a> ·
+        <a href="/sitemap.xml">Sitemap</a> ·
+        <a href="/feed.xml">RSS Feed</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>

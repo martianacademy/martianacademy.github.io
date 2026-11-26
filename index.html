@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Martian Academy — Autonomous AI Agents &amp; Zero-VRAM Inference Systems</title>
+  <meta name="description" content="Open-source AI systems engineering lab building Olympus Coder, PhobosStream (Zero-VRAM Diffusion), DeimosStream (Sparse MoE Paging), and developer tools." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="theme-color" content="#181110" />
+  <link rel="canonical" href="https://martianacademy.github.io/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="alternate" type="application/rss+xml" title="Martian Academy Engineering RSS" href="https://martianacademy.github.io/feed.xml" />
+
+  <meta property="og:site_name" content="Martian Academy" />
+  <meta property="og:title" content="Martian Academy — Autonomous AI Agents &amp; Zero-VRAM Inference Systems" />
+  <meta property="og:description" content="Open-source AI systems engineering lab building Olympus Coder, PhobosStream (Zero-VRAM Diffusion), DeimosStream (Sparse MoE Paging), and developer tools." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://martianacademy.github.io/" />
+  <meta property="og:image" content="https://martianacademy.github.io/assets/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@AcademyMartian" />
+  <meta name="twitter:creator" content="@AcademyMartian" />
+  <meta name="twitter:title" content="Martian Academy — Autonomous AI Agents &amp; Zero-VRAM Inference Systems" />
+  <meta name="twitter:description" content="Open-source AI systems engineering lab building Olympus Coder, PhobosStream (Zero-VRAM Diffusion), DeimosStream (Sparse MoE Paging), and developer tools." />
+  <meta name="twitter:image" content="https://martianacademy.github.io/assets/og-cover.png" />
+
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Martian Academy",
+    "url": "https://martianacademy.github.io",
+    "logo": "https://martianacademy.github.io/assets/favicon.svg",
+    "sameAs": [
+      "https://github.com/martianacademy",
+      "https://x.com/AcademyMartian",
+      "https://pypi.org/project/phobos-stream/",
+      "https://pypi.org/project/deimos-stream/"
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "Martian Academy Open-Source Projects",
+    "itemListElement": [
+      {
+        "@type": "SoftwareSourceCode",
+        "position": 1,
+        "name": "Olympus Coder",
+        "description": "One native workbench uniting leading CLI coding agents over the Agent Client Protocol with shared persistent project memory, parallel sub-session orchestration, live PTY terminals, and E2E-encrypted mobile control.",
+        "codeRepository": "https://github.com/martianacademy/olympus-coder",
+        "url": "https://olympus.marsnext.in"
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "position": 2,
+        "name": "PhobosStream",
+        "description": "Hook-based 3-tier block streaming (GPU + pinned CPU DMA + zero-copy safetensors mmap), Multi-Group Dual-Stream TeaCache/FBCache, and Apple Silicon MLX hybrid Unified Memory residency for Wan2.1, HunyuanVideo-13B, FLUX.1, MiniMax-H3, and Z-Image-Turbo.",
+        "codeRepository": "https://github.com/martianacademy/phobos-stream",
+        "url": "https://pypi.org/project/phobos-stream/"
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "position": 3,
+        "name": "DeimosStream",
+        "description": "16 KB page-aligned 4-bit cryptographic Merkle store (DEIMIDX2) paired with 40.85x faster fused CUDA Triton Q4 MoE GEMV kernels, Apple Metal mx.gather_qmm, and zero-GIL C++17 cross-layer lookahead with SHA-256 cold-page verification.",
+        "codeRepository": "https://github.com/martianacademy/deimos-stream",
+        "url": "https://pypi.org/project/deimos-stream/"
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "position": 4,
+        "name": "ComfyUI-PhobosStream",
+        "description": "Self-contained ComfyUI extension bringing double-buffered pinned block streaming, Multi-Group MMDiT First-Block Caching, 36-block ViT3D Video VAE streaming, and 32 kHz Stereo BigVGAN Audio VAE chunking to any workflow.",
+        "codeRepository": "https://github.com/martianacademy/ComfyUI-PhobosStream",
+        "url": "https://registry.comfy.org/publishers/martianacademy/nodes/comfyui-phobosstream"
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "position": 5,
+        "name": "oly CLI",
+        "description": "Lightweight terminal agent speaking the Agent Client Protocol natively, built to run standalone in any shell or plug directly into Olympus Coder multi-agent swarms.",
+        "codeRepository": "https://github.com/martianacademy/olympus-coder-cli",
+        "url": "https://github.com/martianacademy/homebrew-tap"
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "position": 6,
+        "name": "REA",
+        "description": "Agentic reverse-engineering workbench that inspects runtime behavior, protocols, and compiled native binaries through structured tool-driven analysis.",
+        "codeRepository": "https://github.com/martianacademy/rea",
+        "url": "https://rea.tools"
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "position": 7,
+        "name": "web3-app-kit",
+        "description": "Headless multi-chain connection core with a themeable modal, React hooks, EIP-6963 discovery, and bundled chain metadata plus icons across 2,725 networks — zero wagmi or ethers overhead.",
+        "codeRepository": "https://github.com/martianacademy/web3-app-kit",
+        "url": "https://web3-app-kit.vercel.app"
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "position": 8,
+        "name": "anvil-devnet-ui",
+        "description": "Fast local Foundry/Anvil developer dashboard providing trace-level EVM transaction debugging, live state overrides, token tracking, and a BSCScan-compatible local API.",
+        "codeRepository": "https://github.com/martianacademy/anvil-devnet-ui",
+        "url": "https://github.com/martianacademy/anvil-devnet-ui"
+      }
+    ]
+  }
+]
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand-link" href="/">
+        <img src="/assets/favicon.svg" alt="Martian Academy geometric emblem" width="32" height="32" />
+        <span>Martian Academy</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#projects" aria-current="page">Projects</a>
+        <a href="/articles/">Engineering Articles</a>
+        <a href="/feed.xml">RSS</a>
+        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a>
+        <a href="https://x.com/AcademyMartian" rel="noopener">X</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <div class="container">
+        <span class="eyebrow">Open-Source AI Systems Lab</span>
+        <h1>Autonomous Agent Infrastructure &amp; Low-VRAM Local Inference.</h1>
+        <p class="hero-lead">We build high-efficiency systems software for multi-agent coding workbenches and memory-bounded LLM &amp; Diffusion execution across NVIDIA CUDA, Triton, C++17, and Apple Silicon Metal (MLX).</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#projects">Explore Open-Source Projects</a>
+          <a class="btn" href="/articles/">Read Engineering Articles</a>
+          <a class="btn" href="https://github.com/martianacademy" rel="noopener">GitHub (@martianacademy)</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="projects">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Open-Source Systems &amp; Developer Tools</h2>
+            <p class="section-sub">Production engines, ComfyUI nodes, ACP coding agents, and developer SDKs shipped under open licenses.</p>
+          </div>
+        </div>
+        <div class="project-grid">
+      <article class="project-card">
+        <div>
+          <div class="project-top">
+            <img class="project-icon" src="/assets/icons/olympus.png" alt="Olympus Coder icon" loading="lazy" />
+            <div>
+              <div class="project-cat">Autonomous Agent Infrastructure</div>
+              <h3 class="project-name"><a href="https://github.com/martianacademy/olympus-coder" rel="noopener">Olympus Coder</a></h3>
+            </div>
+          </div>
+          <p class="project-tagline">Unified desktop workbench for every ACP coding agent — Claude Code, Codex, Antigravity &amp; more</p>
+          <p class="project-desc">One native workbench uniting leading CLI coding agents over the Agent Client Protocol with shared persistent project memory, parallel sub-session orchestration, live PTY terminals, and E2E-encrypted mobile control.</p>
+          <div class="metric-pills"><span class="pill pill-accent">Shared Multi-Agent Memory</span><span class="pill pill-accent">Parallel Git Worktrees</span><span class="pill pill-accent">E2E Encrypted Remote</span></div>
+          <div class="tag-list"><span class="pill">TypeScript</span><span class="pill">Electron</span><span class="pill">React</span><span class="pill">ACP</span><span class="pill">MCP</span></div>
+        </div>
+        <div class="card-links">
+          <a href="https://github.com/martianacademy/olympus-coder" rel="noopener">GitHub Repository →</a>
+          <a href="https://olympus.marsnext.in" rel="noopener">Website →</a>
+        </div>
+      </article>
+      <article class="project-card">
+        <div>
+          <div class="project-top">
+            <img class="project-icon" src="/assets/icons/phobos.png" alt="PhobosStream icon" loading="lazy" />
+            <div>
+              <div class="project-cat">Zero-VRAM Diffusion Engine</div>
+              <h3 class="project-name"><a href="https://github.com/martianacademy/phobos-stream" rel="noopener">PhobosStream</a></h3>
+            </div>
+          </div>
+          <p class="project-tagline">Run 14B–33B Video &amp; Image Diffusion Transformers in 1.8 GB VRAM without quantization</p>
+          <p class="project-desc">Hook-based 3-tier block streaming (GPU + pinned CPU DMA + zero-copy safetensors mmap), Multi-Group Dual-Stream TeaCache/FBCache, and Apple Silicon MLX hybrid Unified Memory residency for Wan2.1, HunyuanVideo-13B, FLUX.1, MiniMax-H3, and Z-Image-Turbo.</p>
+          <div class="metric-pills"><span class="pill pill-accent">Hunyuan13B BF16 in 1.76 GiB</span><span class="pill pill-accent">1.94x Faster vs --lowvram</span><span class="pill pill-accent">ViT3D VAE: 469 MB (-96.8%)</span></div>
+          <div class="tag-list"><span class="pill">Python</span><span class="pill">PyTorch</span><span class="pill">CUDA</span><span class="pill">Apple MLX</span><span class="pill">FastAPI</span></div>
+        </div>
+        <div class="card-links">
+          <a href="https://github.com/martianacademy/phobos-stream" rel="noopener">GitHub Repository →</a>
+          <a href="https://pypi.org/project/phobos-stream/" rel="noopener">PyPI v0.5.0 →</a>
+        </div>
+      </article>
+      <article class="project-card">
+        <div>
+          <div class="project-top">
+            <img class="project-icon" src="/assets/icons/deimos.png" alt="DeimosStream icon" loading="lazy" />
+            <div>
+              <div class="project-cat">Sparse MoE LLM Engine</div>
+              <h3 class="project-name"><a href="https://github.com/martianacademy/deimos-stream" rel="noopener">DeimosStream</a></h3>
+            </div>
+          </div>
+          <p class="project-tagline">Stream 35B Sparse &amp; Hybrid MoE LLMs (67 GiB BF16, 10,240 experts) inside 3.8 GiB VRAM</p>
+          <p class="project-desc">16 KB page-aligned 4-bit cryptographic Merkle store (DEIMIDX2) paired with 40.85x faster fused CUDA Triton Q4 MoE GEMV kernels, Apple Metal mx.gather_qmm, and zero-GIL C++17 cross-layer lookahead with SHA-256 cold-page verification.</p>
+          <div class="metric-pills"><span class="pill pill-accent">Qwen3.6-35B in 3.77 GiB</span><span class="pill pill-accent">40.85x Fused Triton GEMV</span><span class="pill pill-accent">57.4 tok/s on Apple M4 Max</span></div>
+          <div class="tag-list"><span class="pill">Python</span><span class="pill">CUDA Triton</span><span class="pill">Apple MLX</span><span class="pill">C++17</span><span class="pill">SHA-256 Merkle</span></div>
+        </div>
+        <div class="card-links">
+          <a href="https://github.com/martianacademy/deimos-stream" rel="noopener">GitHub Repository →</a>
+          <a href="https://pypi.org/project/deimos-stream/" rel="noopener">PyPI →</a>
+        </div>
+      </article>
+      <article class="project-card">
+        <div>
+          <div class="project-top">
+            <img class="project-icon" src="/assets/icons/phobos.png" alt="ComfyUI-PhobosStream icon" loading="lazy" />
+            <div>
+              <div class="project-cat">ComfyUI Custom Nodes</div>
+              <h3 class="project-name"><a href="https://github.com/martianacademy/ComfyUI-PhobosStream" rel="noopener">ComfyUI-PhobosStream</a></h3>
+            </div>
+          </div>
+          <p class="project-tagline">7 drop-in Zero-VRAM DiT, Video/Audio VAE &amp; TeaCache nodes on the Official Comfy Registry</p>
+          <p class="project-desc">Self-contained ComfyUI extension bringing double-buffered pinned block streaming, Multi-Group MMDiT First-Block Caching, 36-block ViT3D Video VAE streaming, and 32 kHz Stereo BigVGAN Audio VAE chunking to any workflow.</p>
+          <div class="metric-pills"><span class="pill pill-accent">Official Comfy Registry v0.5.0</span><span class="pill pill-accent">7 Plug-and-Play Nodes</span><span class="pill pill-accent">Zero OOM on 8–16 GB GPUs</span></div>
+          <div class="tag-list"><span class="pill">Python</span><span class="pill">ComfyUI</span><span class="pill">CUDA</span><span class="pill">MPS</span></div>
+        </div>
+        <div class="card-links">
+          <a href="https://github.com/martianacademy/ComfyUI-PhobosStream" rel="noopener">GitHub Repository →</a>
+          <a href="https://registry.comfy.org/publishers/martianacademy/nodes/comfyui-phobosstream" rel="noopener">Comfy Registry →</a>
+        </div>
+      </article>
+      <article class="project-card">
+        <div>
+          <div class="project-top">
+            <div class="project-glyph" aria-hidden="true">OL</div>
+            <div>
+              <div class="project-cat">Terminal Coding Agent</div>
+              <h3 class="project-name"><a href="https://github.com/martianacademy/olympus-coder-cli" rel="noopener">oly CLI</a></h3>
+            </div>
+          </div>
+          <p class="project-tagline">Standalone terminal coding CLI and native ACP agent for cloud &amp; local models</p>
+          <p class="project-desc">Lightweight terminal agent speaking the Agent Client Protocol natively, built to run standalone in any shell or plug directly into Olympus Coder multi-agent swarms.</p>
+          <div class="metric-pills"><span class="pill pill-accent">Native ACP Protocol</span><span class="pill pill-accent">Cloud + Local LLMs</span><span class="pill pill-accent">Homebrew Tap</span></div>
+          <div class="tag-list"><span class="pill">TypeScript</span><span class="pill">Node.js</span><span class="pill">ACP</span></div>
+        </div>
+        <div class="card-links">
+          <a href="https://github.com/martianacademy/olympus-coder-cli" rel="noopener">GitHub Repository →</a>
+          <a href="https://github.com/martianacademy/homebrew-tap" rel="noopener">Homebrew Tap →</a>
+        </div>
+      </article>
+      <article class="project-card">
+        <div>
+          <div class="project-top">
+            <img class="project-icon" src="/assets/icons/rea.svg" alt="REA icon" loading="lazy" />
+            <div>
+              <div class="project-cat">Binary &amp; Systems Security</div>
+              <h3 class="project-name"><a href="https://github.com/martianacademy/rea" rel="noopener">REA</a></h3>
+            </div>
+          </div>
+          <p class="project-tagline">Reverse engineer anything with autonomous agents — from app behavior down to native binaries</p>
+          <p class="project-desc">Agentic reverse-engineering workbench that inspects runtime behavior, protocols, and compiled native binaries through structured tool-driven analysis.</p>
+          <div class="metric-pills"><span class="pill pill-accent">Native Binary Analysis</span><span class="pill pill-accent">Agentic Decompilation</span><span class="pill pill-accent">Protocol Inspection</span></div>
+          <div class="tag-list"><span class="pill">TypeScript</span><span class="pill">Systems</span><span class="pill">Agents</span></div>
+        </div>
+        <div class="card-links">
+          <a href="https://github.com/martianacademy/rea" rel="noopener">GitHub Repository →</a>
+          <a href="https://rea.tools" rel="noopener">rea.tools →</a>
+        </div>
+      </article>
+      <article class="project-card">
+        <div>
+          <div class="project-top">
+            <div class="project-glyph" aria-hidden="true">WE</div>
+            <div>
+              <div class="project-cat">Developer SDK</div>
+              <h3 class="project-name"><a href="https://github.com/martianacademy/web3-app-kit" rel="noopener">web3-app-kit</a></h3>
+            </div>
+          </div>
+          <p class="project-tagline">Zero-bloat wallet connection SDK for EVM, Solana &amp; Bitcoin built directly on viem</p>
+          <p class="project-desc">Headless multi-chain connection core with a themeable modal, React hooks, EIP-6963 discovery, and bundled chain metadata plus icons across 2,725 networks — zero wagmi or ethers overhead.</p>
+          <div class="metric-pills"><span class="pill pill-accent">2,725 Bundled Chains</span><span class="pill pill-accent">EVM + Solana + Bitcoin</span><span class="pill pill-accent">Pure viem Core</span></div>
+          <div class="tag-list"><span class="pill">TypeScript</span><span class="pill">React</span><span class="pill">viem</span></div>
+        </div>
+        <div class="card-links">
+          <a href="https://github.com/martianacademy/web3-app-kit" rel="noopener">GitHub Repository →</a>
+          <a href="https://web3-app-kit.vercel.app" rel="noopener">Live Demo →</a>
+        </div>
+      </article>
+      <article class="project-card">
+        <div>
+          <div class="project-top">
+            <div class="project-glyph" aria-hidden="true">AN</div>
+            <div>
+              <div class="project-cat">Developer Tooling</div>
+              <h3 class="project-name"><a href="https://github.com/martianacademy/anvil-devnet-ui" rel="noopener">anvil-devnet-ui</a></h3>
+            </div>
+          </div>
+          <p class="project-tagline">Self-hosted local Anvil EVM debugger, block explorer, state patcher &amp; token tracker</p>
+          <p class="project-desc">Fast local Foundry/Anvil developer dashboard providing trace-level EVM transaction debugging, live state overrides, token tracking, and a BSCScan-compatible local API.</p>
+          <div class="metric-pills"><span class="pill pill-accent">Local Trace Debugger</span><span class="pill pill-accent">Live State Patches</span><span class="pill pill-accent">Explorer REST API</span></div>
+          <div class="tag-list"><span class="pill">TypeScript</span><span class="pill">Foundry</span><span class="pill">EVM</span></div>
+        </div>
+        <div class="card-links">
+          <a href="https://github.com/martianacademy/anvil-devnet-ui" rel="noopener">GitHub Repository →</a>
+          
+        </div>
+      </article></div>
+      </div>
+    </section>
+
+    <section class="section" id="articles">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Latest Engineering Articles</h2>
+            <p class="section-sub">Problem statements, root-cause debugging notes, negative benchmark results, and verified hardware measurements.</p>
+          </div>
+          <a href="/articles/">View all articles &amp; RSS →</a>
+        </div>
+        <div class="article-list">
+      <article class="article-card">
+        <div class="article-meta">
+          <time datetime="2026-11-27">2026-11-27</time>
+          <span>·</span>
+          <span>6 min read</span>
+        </div>
+        <h3><a href="/articles/running-25gb-bf16-video-dits-in-1-8gb-vram/">Running 25.6 GB BF16 Video DiTs in 1.8 GB VRAM: CUDA Stream Races, In-Place MMDiT Mutations, and Zero-DMA Caching</a></h3>
+        <p class="article-summary">How we decoupled Peak GPU Memory from 14B–33B diffusion model size on CUDA and Apple Silicon MLX without 4-bit quantization — including two subtle PyTorch allocator and MMDiT bugs we hit along the way.</p>
+        <div class="tag-list"><span class="pill">PyTorch</span><span class="pill">CUDA</span><span class="pill">Diffusion</span><span class="pill">Apple MLX</span><span class="pill">ComfyUI</span><span class="pill">Systems Engineering</span></div>
+        <a href="/articles/running-25gb-bf16-video-dits-in-1-8gb-vram/"><strong>Read full problem &amp; solution breakdown →</strong></a>
+      </article>
+      <article class="article-card">
+        <div class="article-meta">
+          <time datetime="2026-11-26">2026-11-26</time>
+          <span>·</span>
+          <span>3 min read</span>
+        </div>
+        <h3><a href="/articles/streaming-35b-sparse-moe-in-3-8gb-vram/">Streaming 35B Sparse MoE LLMs (67 GiB BF16, 10,240 Experts) in 3.8 GiB VRAM: Fused Triton Q4 GEMV and Merkle Paging</a></h3>
+        <p class="article-summary">How DeimosStream runs 35B Qwen3.6-35B-A3B inside 3.77–5.35 GiB CUDA VRAM and OLMoE-1B-7B in 1.06 GiB Apple Metal memory with 40.85x faster fused Triton Q4 kernels, SHA-256 Merkle proofs, and 0.0 logit drift.</p>
+        <div class="tag-list"><span class="pill">Sparse MoE</span><span class="pill">CUDA Triton</span><span class="pill">Apple MLX</span><span class="pill">C++17</span><span class="pill">LLM Inference</span><span class="pill">Cryptography</span></div>
+        <a href="/articles/streaming-35b-sparse-moe-in-3-8gb-vram/"><strong>Read full problem &amp; solution breakdown →</strong></a>
+      </article></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Martian Academy · Open-Source AI Agent &amp; Low-VRAM Systems Engineering</span>
+      <span>
+        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a> ·
+        <a href="https://x.com/AcademyMartian" rel="noopener">@AcademyMartian</a> ·
+        <a href="/sitemap.xml">Sitemap</a> ·
+        <a href="/feed.xml">RSS Feed</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>

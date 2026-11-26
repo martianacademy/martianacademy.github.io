@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Martian Academy Engineering Articles</title>
+    <link>https://martianacademy.github.io/</link>
+    <description>Problem and solution systems engineering notes from Martian Academy.</description>
+    <language>en-us</language>
+    <item>
+      <title>Running 25.6 GB BF16 Video DiTs in 1.8 GB VRAM: CUDA Stream Races, In-Place MMDiT Mutations, and Zero-DMA Caching</title>
+      <link>https://martianacademy.github.io/articles/running-25gb-bf16-video-dits-in-1-8gb-vram/</link>
+      <guid isPermaLink="true">https://martianacademy.github.io/articles/running-25gb-bf16-video-dits-in-1-8gb-vram/</guid>
+      <pubDate>Fri, 27 Nov 2026 00:00:00 +0000</pubDate>
+      <description>How we decoupled Peak GPU Memory from 14B–33B diffusion model size on CUDA and Apple Silicon MLX without 4-bit quantization — including two subtle PyTorch allocator and MMDiT bugs we hit along the way.</description>
+    </item>
+    <item>
+      <title>Streaming 35B Sparse MoE LLMs (67 GiB BF16, 10,240 Experts) in 3.8 GiB VRAM: Fused Triton Q4 GEMV and Merkle Paging</title>
+      <link>https://martianacademy.github.io/articles/streaming-35b-sparse-moe-in-3-8gb-vram/</link>
+      <guid isPermaLink="true">https://martianacademy.github.io/articles/streaming-35b-sparse-moe-in-3-8gb-vram/</guid>
+      <pubDate>Thu, 26 Nov 2026 00:00:00 +0000</pubDate>
+      <description>How DeimosStream runs 35B Qwen3.6-35B-A3B inside 3.77–5.35 GiB CUDA VRAM and OLMoE-1B-7B in 1.06 GiB Apple Metal memory with 40.85x faster fused Triton Q4 kernels, SHA-256 Merkle proofs, and 0.0 logit drift.</description>
+    </item>
+  </channel>
+</rss>

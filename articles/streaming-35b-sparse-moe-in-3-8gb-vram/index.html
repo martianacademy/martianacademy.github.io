@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Streaming 35B Sparse MoE LLMs (67 GiB BF16, 10,240 Experts) in 3.8 GiB VRAM: Fused Triton Q4 GEMV and Merkle Paging — Martian Academy</title>
+  <meta name="description" content="How DeimosStream runs 35B Qwen3.6-35B-A3B inside 3.77–5.35 GiB CUDA VRAM and OLMoE-1B-7B in 1.06 GiB Apple Metal memory with 40.85x faster fused Triton Q4 kernels, SHA-256 Merkle proofs, and 0.0 logit drift." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="theme-color" content="#181110" />
+  <link rel="canonical" href="https://martianacademy.github.io/articles/streaming-35b-sparse-moe-in-3-8gb-vram/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="alternate" type="application/rss+xml" title="Martian Academy Engineering RSS" href="https://martianacademy.github.io/feed.xml" />
+
+  <meta property="og:site_name" content="Martian Academy" />
+  <meta property="og:title" content="Streaming 35B Sparse MoE LLMs (67 GiB BF16, 10,240 Experts) in 3.8 GiB VRAM: Fused Triton Q4 GEMV and Merkle Paging — Martian Academy" />
+  <meta property="og:description" content="How DeimosStream runs 35B Qwen3.6-35B-A3B inside 3.77–5.35 GiB CUDA VRAM and OLMoE-1B-7B in 1.06 GiB Apple Metal memory with 40.85x faster fused Triton Q4 kernels, SHA-256 Merkle proofs, and 0.0 logit drift." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://martianacademy.github.io/articles/streaming-35b-sparse-moe-in-3-8gb-vram/" />
+  <meta property="og:image" content="https://martianacademy.github.io/assets/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="article:published_time" content="2026-11-26T00:00:00Z" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@AcademyMartian" />
+  <meta name="twitter:creator" content="@AcademyMartian" />
+  <meta name="twitter:title" content="Streaming 35B Sparse MoE LLMs (67 GiB BF16, 10,240 Experts) in 3.8 GiB VRAM: Fused Triton Q4 GEMV and Merkle Paging — Martian Academy" />
+  <meta name="twitter:description" content="How DeimosStream runs 35B Qwen3.6-35B-A3B inside 3.77–5.35 GiB CUDA VRAM and OLMoE-1B-7B in 1.06 GiB Apple Metal memory with 40.85x faster fused Triton Q4 kernels, SHA-256 Merkle proofs, and 0.0 logit drift." />
+  <meta name="twitter:image" content="https://martianacademy.github.io/assets/og-cover.png" />
+
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Streaming 35B Sparse MoE LLMs (67 GiB BF16, 10,240 Experts) in 3.8 GiB VRAM: Fused Triton Q4 GEMV and Merkle Paging",
+    "description": "How DeimosStream runs 35B Qwen3.6-35B-A3B inside 3.77–5.35 GiB CUDA VRAM and OLMoE-1B-7B in 1.06 GiB Apple Metal memory with 40.85x faster fused Triton Q4 kernels, SHA-256 Merkle proofs, and 0.0 logit drift.",
+    "datePublished": "2026-11-26",
+    "dateModified": "2026-11-26",
+    "author": {
+      "@type": "Person",
+      "name": "Suru · Martian Academy",
+      "url": "https://github.com/martianacademy"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Martian Academy",
+      "url": "https://martianacademy.github.io",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://martianacademy.github.io/assets/favicon.svg"
+      }
+    },
+    "mainEntityOfPage": "https://martianacademy.github.io/articles/streaming-35b-sparse-moe-in-3-8gb-vram/",
+    "image": "https://martianacademy.github.io/assets/og-cover.png",
+    "keywords": "Sparse MoE, CUDA Triton, Apple MLX, C++17, LLM Inference, Cryptography"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://martianacademy.github.io/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Articles",
+        "item": "https://martianacademy.github.io/articles/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Streaming 35B Sparse MoE LLMs (67 GiB BF16, 10,240 Experts) in 3.8 GiB VRAM: Fused Triton Q4 GEMV and Merkle Paging",
+        "item": "https://martianacademy.github.io/articles/streaming-35b-sparse-moe-in-3-8gb-vram/"
+      }
+    ]
+  }
+]
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand-link" href="/">
+        <img src="/assets/favicon.svg" alt="Martian Academy geometric emblem" width="32" height="32" />
+        <span>Martian Academy</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#projects">Projects</a>
+        <a href="/articles/" aria-current="page">Engineering Articles</a>
+        <a href="/feed.xml">RSS</a>
+        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a>
+        <a href="https://x.com/AcademyMartian" rel="noopener">X</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <article class="article-shell" itemscope itemtype="https://schema.org/TechArticle">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <a href="/articles/">Engineering Articles</a> / <span>streaming-35b-sparse-moe-in-3-8gb-vram</span>
+      </nav>
+      <header class="article-header">
+        <div class="article-meta">
+          <time datetime="2026-11-26" itemprop="datePublished">2026-11-26</time>
+          <span>·</span>
+          <span>3 min read</span>
+          <span>·</span>
+          <span itemprop="author">Suru · Martian Academy</span>
+        </div>
+        <h1 itemprop="headline">Streaming 35B Sparse MoE LLMs (67 GiB BF16, 10,240 Experts) in 3.8 GiB VRAM: Fused Triton Q4 GEMV and Merkle Paging</h1>
+        <p class="hero-lead" itemprop="description">How DeimosStream runs 35B Qwen3.6-35B-A3B inside 3.77–5.35 GiB CUDA VRAM and OLMoE-1B-7B in 1.06 GiB Apple Metal memory with 40.85x faster fused Triton Q4 kernels, SHA-256 Merkle proofs, and 0.0 logit drift.</p>
+        <div class="tag-list"><span class="pill pill-accent">Sparse MoE</span><span class="pill pill-accent">CUDA Triton</span><span class="pill pill-accent">Apple MLX</span><span class="pill pill-accent">C++17</span><span class="pill pill-accent">LLM Inference</span><span class="pill pill-accent">Cryptography</span></div>
+      </header>
+      <div class="article-body" itemprop="articleBody">
+<p>Frontier 2026 Sparse and Hybrid Mixture-of-Experts language models such as <code>Qwen/Qwen3.6-35B-A3B</code> pack <code>35B</code> total parameters (<code>66.97 GiB</code> in BF16 across <code>40</code> hybrid layers x <code>256</code> experts = <code>10,240</code> routed experts), yet activate only <code>3B</code> parameters (<code>Top-8</code> experts per layer) on any single token.</p>
+<p>Despite that <code>96.9%</code> per-token sparsity, standard inference engines require all <code>21 GiB</code> of quantized weights (or <code>67 GiB</code> BF16) to sit in VRAM before decoding a single token — immediately crashing 6 GB, 8 GB, and 15 GB GPUs as well as 8 GB / 16 GB Unified Memory Macs.</p>
+<p>This article breaks down the storage, kernel, and caching architecture behind <a href="https://github.com/martianacademy/deimos-stream" rel="noopener">DeimosStream</a> — the Sparse MoE twin engine to <a href="https://github.com/martianacademy/phobos-stream" rel="noopener">PhobosStream</a>.</p>
+<h2 id="1-the-three-bottlenecks-of-on-demand-moe-expert-paging">1. The Three Bottlenecks of On-Demand MoE Expert Paging</h2>
+<p>Simply <code>mmap</code>-ing <code>.safetensors</code> files and loading missing experts on the fly fails in practice for three reasons:</p>
+<ol><li><strong>OS page misalignment &amp; unverified cold reads:</strong> Unaligned expert slices trigger read amplification across 4 KB / 16 KB NVMe pages and provide zero integrity guarantee against corrupted external shards.</li><li><strong>Unfused Python/PyTorch 4-bit dequantization spikes:</strong> Unpacking Group-64 Q4 weights into temporary FP16 tensors before <code>matmul</code> adds <code>+153 MiB</code> transient VRAM spikes and <code>2.97 ms/layer</code> kernel launch overhead on Turing/Ampere GPUs.</li><li><strong>Cold-miss PCIe stalls &amp; stream hazards:</strong> Without cross-layer router lookahead and strict WAW/WAR CUDA stream fences, expert slot eviction either stalls token decode or overwrites active slots mid-GEMV.</li></ol>
+<h2 id="2-architecture-deimidx2-page-aligned-merkle-store-fused-hardware-kernels">2. Architecture: <code>DEIMIDX2</code> Page-Aligned Merkle Store + Fused Hardware Kernels</h2>
+<p>DeimosStream converts a <code>66.97 GiB</code> BF16 checkpoint shard-by-shard (even inside a <code>12.7 GiB</code> RAM VM) into a compact <code>20.99 GiB</code> <code>DEIMIDX2</code> store:</p>
+<ul><li><strong>16 KB page-aligned Q4 expert arena (<code>cas_experts_q4.bin</code>):</strong> Every expert occupies contiguous 16 KB-aligned pages with a SHA-256 leaf hash verified against an in-RAM <code>1.70 MiB</code> Merkle tree (<code>10,240 / 10,240</code> cold proofs verified).</li><li><strong>Fused <code>sm_75+</code> CUDA Triton Q4 MoE GEMV (<code>triton_q4.py</code>):</strong> Performs in-register Group-64 dequantization and FP32 accumulation without materializing FP16 weights — cutting layer latency <strong><code>40.85x</code> (<code>2.972 ms -&gt; 0.073 ms</code>)</strong> and transient VRAM spikes from <code>+153 MiB</code> to <code>+0.02 MiB</code> (<code>r = 0.99999994</code>), alongside a <strong><code>10.19x</code> faster</strong> fused INT8 <code>248K</code> vocabulary <code>lm_head</code> GEMV (<code>25.03 ms -&gt; 2.46 ms</code>).</li><li><strong>Native Apple Silicon Metal parity:</strong> The exact same <code>DEIMIDX2</code> store runs on Apple Metal via <code>mx.gather_qmm</code> + fused <code>gated_delta_update</code> with <code>Pearson r = 1.000000</code> against PyTorch.</li></ul>
+<h2 id="3-verified-cuda-benchmark-qwen-qwen3-6-35b-a3b-on-a-single-15-gb-tesla-t4">3. Verified CUDA Benchmark: <code>Qwen/Qwen3.6-35B-A3B</code> on a Single 15 GB Tesla T4</h2>
+<div class="table-wrap"><table><thead><tr><th>Configuration (<code>Tesla T4</code>, <code>PyTorch 2.11</code>, <code>Triton 3.8</code>)</th><th>Active / Peak VRAM</th><th>VRAM Saved vs BF16</th><th>Expert Cache Hit Rate</th><th>Decode Speed</th></tr></thead><tbody><tr><td>Monolithic BF16 (<code>66.97 GiB</code>)</td><td><code>66,965 MiB</code> (OOM)</td><td><code>0.0%</code></td><td><code>100.0%</code></td><td>Crashes (<code>&gt;4.6x</code> T4)</td></tr><tr><td>DeimosStream Ultra-Low (<code>--slots 8 --tau 0.85</code>)</td><td><code>3,829.7</code> / <code>3,859.8 MiB</code></td><td><code>-94.37%</code> (4–6 GB GPU)</td><td><code>85.21%</code></td><td><code>1.74 tok/s</code></td></tr><tr><td>DeimosStream Balanced (<code>--slots 32 --tau 0.85</code>)</td><td><code>5,449.7</code> / <code>5,479.8 MiB</code></td><td><code>-92.01%</code> (8 GB GPU)</td><td><code>92.91%</code></td><td><code>3.16 tok/s</code></td></tr><tr><td>DeimosStream Trusted SSD (<code>--slots 32 --no-verify</code>)</td><td><code>5,449.7</code> / <code>5,479.8 MiB</code></td><td><code>-92.01%</code> (8 GB GPU)</td><td><code>92.91%</code></td><td><code>4.38 tok/s</code></td></tr><tr><td>DeimosStream Exact Zero-Skip (<code>--slots 32 --tau 1.00</code>)</td><td><code>5,449.7</code> / <code>5,479.8 MiB</code></td><td><code>-92.01%</code></td><td><code>88.46%</code> (<code>0.0</code> logit diff)</td><td><code>3.25 tok/s</code></td></tr></tbody></table></div>
+<p>At <code>--tau 1.0</code>, <code>8/256</code>-slot and <code>32/256</code>-slot paging produce <strong><code>0.00000000</code> maximum logit difference</strong> across all <code>248,320</code> vocabulary logits and all <code>40</code> hybrid layers.</p>
+<h2 id="4-verified-apple-silicon-metal-benchmark-olmoe-1b-7b-13-20-gib-fp16-on-m4-max">4. Verified Apple Silicon Metal Benchmark: <code>OLMoE-1B-7B</code> (<code>13.20 GiB</code> FP16 on M4 Max)</h2>
+<div class="table-wrap"><table><thead><tr><th>Execution Mode (<code>16 Layers x 64 Experts</code>, <code>Top-8</code>)</th><th>Peak Metal VRAM</th><th>VRAM Saved</th><th>Cache Hit Rate</th><th>Decode Speed</th><th>Perplexity (↓)</th></tr></thead><tbody><tr><td>Monolithic FP16 Baseline</td><td><code>13,613.4 MiB</code></td><td><code>0.0%</code></td><td><code>100.0%</code></td><td><code>142.24 tok/s</code></td><td><code>6.4182</code></td></tr><tr><td>Naive On-Demand FP16 (<code>mx.stack</code>)</td><td><code>4,567.9 MiB</code></td><td><code>66.4%</code></td><td><code>19.0%</code></td><td><code>4.71 tok/s</code></td><td><code>6.4182</code></td></tr><tr><td>DeimosStream Low-VRAM (<code>--slots 16 --tau 0.85</code>)</td><td><code>1,518.8 MiB</code></td><td><code>88.8%</code></td><td><code>93.3%</code></td><td><code>55.62 tok/s</code></td><td><code>6.2285</code></td></tr><tr><td>DeimosStream Ultra-Low (<code>--slots 8 --tau 0.85</code>)</td><td><code>1,086.8 MiB</code></td><td><code>92.0%</code></td><td><code>88.4%</code></td><td><code>45.53 tok/s</code></td><td><code>6.2541</code></td></tr></tbody></table></div>
+<h2 id="reproducible-code-amp-install">Reproducible Code &amp; Install</h2>
+<p>DeimosStream is MIT-licensed and available on PyPI and GitHub:</p>
+<ul><li><strong>PyPI:</strong> <code>pip install -U deimos-stream</code></li><li><strong>Repository:</strong> <a href="https://github.com/martianacademy/deimos-stream" rel="noopener">github.com/martianacademy/deimos-stream</a></li></ul>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Martian Academy · Open-Source AI Agent &amp; Low-VRAM Systems Engineering</span>
+      <span>
+        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a> ·
+        <a href="https://x.com/AcademyMartian" rel="noopener">@AcademyMartian</a> ·
+        <a href="/sitemap.xml">Sitemap</a> ·
+        <a href="/feed.xml">RSS Feed</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>
