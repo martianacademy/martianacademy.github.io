@@ -2,6 +2,8 @@
   {
     "slug": "olympus-coder",
     "name": "Olympus Coder",
+    "group": "agents",
+    "install_cmd": "brew install --cask martianacademy/tap/olympus-coder",
     "category": "Autonomous Agent Infrastructure",
     "tagline": "Unified desktop workbench for every ACP coding agent — Claude Code, Codex, Antigravity & more",
     "description": "One native workbench uniting leading CLI coding agents over the Agent Client Protocol with shared persistent project memory, parallel sub-session orchestration, live PTY terminals, and E2E-encrypted mobile control.",
@@ -16,6 +18,8 @@
   {
     "slug": "phobos-stream",
     "name": "PhobosStream",
+    "group": "inference",
+    "install_cmd": "pip install -U phobos-stream",
     "category": "Zero-VRAM Diffusion Engine",
     "tagline": "Run 14B–33B Video & Image Diffusion Transformers in 1.8 GB VRAM without quantization",
     "description": "Hook-based 3-tier block streaming (GPU + pinned CPU DMA + zero-copy safetensors mmap), Multi-Group Dual-Stream TeaCache/FBCache, and Apple Silicon MLX hybrid Unified Memory residency for Wan2.1, HunyuanVideo-13B, FLUX.1, MiniMax-H3, and Z-Image-Turbo.",
@@ -30,6 +34,8 @@
   {
     "slug": "deimos-stream",
     "name": "DeimosStream",
+    "group": "inference",
+    "install_cmd": "pip install -U deimos-stream",
     "category": "Sparse MoE LLM Engine",
     "tagline": "Stream 35B Sparse & Hybrid MoE LLMs (67 GiB BF16, 10,240 experts) inside 3.8 GiB VRAM",
     "description": "16 KB page-aligned 4-bit cryptographic Merkle store (DEIMIDX2) paired with 40.85x faster fused CUDA Triton Q4 MoE GEMV kernels, Apple Metal mx.gather_qmm, and zero-GIL C++17 cross-layer lookahead with SHA-256 cold-page verification.",
@@ -44,6 +50,8 @@
   {
     "slug": "comfyui-phobosstream",
     "name": "ComfyUI-PhobosStream",
+    "group": "inference",
+    "install_cmd": "comfy node install comfyui-phobosstream",
     "category": "ComfyUI Custom Nodes",
     "tagline": "7 drop-in Zero-VRAM DiT, Video/Audio VAE & TeaCache nodes on the Official Comfy Registry",
     "description": "Self-contained ComfyUI extension bringing double-buffered pinned block streaming, Multi-Group MMDiT First-Block Caching, 36-block ViT3D Video VAE streaming, and 32 kHz Stereo BigVGAN Audio VAE chunking to any workflow.",
@@ -58,6 +66,7 @@
   {
     "slug": "olympus-coder-cli",
     "name": "oly CLI",
+    "group": "agents",
     "category": "Terminal Coding Agent",
     "tagline": "Standalone terminal coding CLI and native ACP agent for cloud & local models",
     "description": "Lightweight terminal agent speaking the Agent Client Protocol natively, built to run standalone in any shell or plug directly into Olympus Coder multi-agent swarms.",
@@ -72,6 +81,7 @@
   {
     "slug": "rea",
     "name": "REA",
+    "group": "agents",
     "category": "Binary & Systems Security",
     "tagline": "Reverse engineer anything with autonomous agents — from app behavior down to native binaries",
     "description": "Agentic reverse-engineering workbench that inspects runtime behavior, protocols, and compiled native binaries through structured tool-driven analysis.",
@@ -86,6 +96,7 @@
   {
     "slug": "web3-app-kit",
     "name": "web3-app-kit",
+    "group": "tooling",
     "category": "Developer SDK",
     "tagline": "Zero-bloat wallet connection SDK for EVM, Solana & Bitcoin built directly on viem",
     "description": "Headless multi-chain connection core with a themeable modal, React hooks, EIP-6963 discovery, and bundled chain metadata plus icons across 2,725 networks — zero wagmi or ethers overhead.",
@@ -100,6 +111,7 @@
   {
     "slug": "anvil-devnet-ui",
     "name": "anvil-devnet-ui",
+    "group": "tooling",
     "category": "Developer Tooling",
     "tagline": "Self-hosted local Anvil EVM debugger, block explorer, state patcher & token tracker",
     "description": "Fast local Foundry/Anvil developer dashboard providing trace-level EVM transaction debugging, live state overrides, token tracking, and a BSCScan-compatible local API.",

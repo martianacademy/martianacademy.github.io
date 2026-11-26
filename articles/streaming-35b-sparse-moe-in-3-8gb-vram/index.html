@@ -6,10 +6,13 @@
   <title>Streaming 35B Sparse MoE LLMs (67 GiB BF16, 10,240 Experts) in 3.8 GiB VRAM: Fused Triton Q4 GEMV and Merkle Paging — Martian Academy</title>
   <meta name="description" content="How DeimosStream runs 35B Qwen3.6-35B-A3B inside 3.77–5.35 GiB CUDA VRAM and OLMoE-1B-7B in 1.06 GiB Apple Metal memory with 40.85x faster fused Triton Q4 kernels, SHA-256 Merkle proofs, and 0.0 logit drift." />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-  <meta name="theme-color" content="#181110" />
+  <meta name="theme-color" content="#09090b" />
   <link rel="canonical" href="https://martianacademy.github.io/articles/streaming-35b-sparse-moe-in-3-8gb-vram/" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
   <link rel="alternate" type="application/rss+xml" title="Martian Academy Engineering RSS" href="https://martianacademy.github.io/feed.xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <meta property="og:site_name" content="Martian Academy" />
   <meta property="og:title" content="Streaming 35B Sparse MoE LLMs (67 GiB BF16, 10,240 Experts) in 3.8 GiB VRAM: Fused Triton Q4 GEMV and Merkle Paging — Martian Academy" />
@@ -69,7 +72,7 @@
       {
         "@type": "ListItem",
         "position": 2,
-        "name": "Articles",
+        "name": "Engineering Journal",
         "item": "https://martianacademy.github.io/articles/"
       },
       {
@@ -84,41 +87,41 @@
   </script>
 </head>
 <body>
+  <div class="progress-bar" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
   <header class="site-header">
     <div class="container nav-inner">
       <a class="brand-link" href="/">
-        <img src="/assets/favicon.svg" alt="Martian Academy geometric emblem" width="32" height="32" />
+        <img class="brand-mark" src="/assets/favicon.svg" alt="Martian Academy geometric mark" width="26" height="26" />
         <span>Martian Academy</span>
+        <span class="brand-tag">LABS</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="/#projects">Projects</a>
-        <a href="/articles/" aria-current="page">Engineering Articles</a>
+        <a href="/#projects">Systems</a>
+        <a href="/articles/" aria-current="page">Engineering Journal</a>
         <a href="/feed.xml">RSS</a>
-        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a>
         <a href="https://x.com/AcademyMartian" rel="noopener">X</a>
+        <a class="nav-gh" href="https://github.com/martianacademy" rel="noopener">@martianacademy ↗</a>
       </nav>
     </div>
   </header>
 
   <main>
 
-    <article class="article-shell" itemscope itemtype="https://schema.org/TechArticle">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Home</a> / <a href="/articles/">Engineering Articles</a> / <span>streaming-35b-sparse-moe-in-3-8gb-vram</span>
-      </nav>
-      <header class="article-header">
-        <div class="article-meta">
-          <time datetime="2026-11-26" itemprop="datePublished">2026-11-26</time>
-          <span>·</span>
-          <span>3 min read</span>
-          <span>·</span>
-          <span itemprop="author">Suru · Martian Academy</span>
-        </div>
-        <h1 itemprop="headline">Streaming 35B Sparse MoE LLMs (67 GiB BF16, 10,240 Experts) in 3.8 GiB VRAM: Fused Triton Q4 GEMV and Merkle Paging</h1>
-        <p class="hero-lead" itemprop="description">How DeimosStream runs 35B Qwen3.6-35B-A3B inside 3.77–5.35 GiB CUDA VRAM and OLMoE-1B-7B in 1.06 GiB Apple Metal memory with 40.85x faster fused Triton Q4 kernels, SHA-256 Merkle proofs, and 0.0 logit drift.</p>
-        <div class="tag-list"><span class="pill pill-accent">Sparse MoE</span><span class="pill pill-accent">CUDA Triton</span><span class="pill pill-accent">Apple MLX</span><span class="pill pill-accent">C++17</span><span class="pill pill-accent">LLM Inference</span><span class="pill pill-accent">Cryptography</span></div>
-      </header>
-      <div class="article-body" itemprop="articleBody">
+    <div class="article-layout">
+      <article itemscope itemtype="https://schema.org/TechArticle">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a> &nbsp;/&nbsp; <a href="/articles/">Journal</a> &nbsp;/&nbsp; <span>2026-11-26</span>
+        </nav>
+        <header class="article-header">
+          <div class="j-date">
+            <time datetime="2026-11-26" itemprop="datePublished">2026-11-26</time> · 3 min read · <span itemprop="author">Suru · Martian Academy</span>
+          </div>
+          <h1 itemprop="headline">Streaming 35B Sparse MoE LLMs (67 GiB BF16, 10,240 Experts) in 3.8 GiB VRAM: Fused Triton Q4 GEMV and Merkle Paging</h1>
+          <p class="hero-lead" style="margin-bottom:18px" itemprop="description">How DeimosStream runs 35B Qwen3.6-35B-A3B inside 3.77–5.35 GiB CUDA VRAM and OLMoE-1B-7B in 1.06 GiB Apple Metal memory with 40.85x faster fused Triton Q4 kernels, SHA-256 Merkle proofs, and 0.0 logit drift.</p>
+          <div class="p-metrics"><span class="chip chip-outline">Sparse MoE</span><span class="chip chip-outline">CUDA Triton</span><span class="chip chip-outline">Apple MLX</span><span class="chip chip-outline">C++17</span><span class="chip chip-outline">LLM Inference</span><span class="chip chip-outline">Cryptography</span></div>
+        </header>
+        <div class="article-body" itemprop="articleBody">
 <p>Frontier 2026 Sparse and Hybrid Mixture-of-Experts language models such as <code>Qwen/Qwen3.6-35B-A3B</code> pack <code>35B</code> total parameters (<code>66.97 GiB</code> in BF16 across <code>40</code> hybrid layers x <code>256</code> experts = <code>10,240</code> routed experts), yet activate only <code>3B</code> parameters (<code>Top-8</code> experts per layer) on any single token.</p>
 <p>Despite that <code>96.9%</code> per-token sparsity, standard inference engines require all <code>21 GiB</code> of quantized weights (or <code>67 GiB</code> BF16) to sit in VRAM before decoding a single token — immediately crashing 6 GB, 8 GB, and 15 GB GPUs as well as 8 GB / 16 GB Unified Memory Macs.</p>
 <p>This article breaks down the storage, kernel, and caching architecture behind <a href="https://github.com/martianacademy/deimos-stream" rel="noopener">DeimosStream</a> — the Sparse MoE twin engine to <a href="https://github.com/martianacademy/phobos-stream" rel="noopener">PhobosStream</a>.</p>
@@ -136,20 +139,52 @@
 <h2 id="reproducible-code-amp-install">Reproducible Code &amp; Install</h2>
 <p>DeimosStream is MIT-licensed and available on PyPI and GitHub:</p>
 <ul><li><strong>PyPI:</strong> <code>pip install -U deimos-stream</code></li><li><strong>Repository:</strong> <a href="https://github.com/martianacademy/deimos-stream" rel="noopener">github.com/martianacademy/deimos-stream</a></li></ul>
-      </div>
-    </article>
+        </div>
+      </article>
+      <aside class="toc-aside" aria-label="Table of contents"><div class="toc-title">On This Page</div><a href="#1-the-three-bottlenecks-of-on-demand-moe-expert-paging">1. The Three Bottlenecks of On-Demand MoE Expert Paging</a><a href="#2-architecture-deimidx2-page-aligned-merkle-store-fused-hardware-kernels">2. Architecture: DEIMIDX2 Page-Aligned Merkle Store + Fused Hardware Kernels</a><a href="#3-verified-cuda-benchmark-qwen-qwen3-6-35b-a3b-on-a-single-15-gb-tesla-t4">3. Verified CUDA Benchmark: Qwen/Qwen3.6-35B-A3B on a Single 15 GB Tesla T4</a><a href="#4-verified-apple-silicon-metal-benchmark-olmoe-1b-7b-13-20-gib-fp16-on-m4-max">4. Verified Apple Silicon Metal Benchmark: OLMoE-1B-7B (13.20 GiB FP16 on M4 Max)</a><a href="#reproducible-code-amp-install">Reproducible Code &amp; Install</a></aside>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>© 2026 Martian Academy · Open-Source AI Agent &amp; Low-VRAM Systems Engineering</span>
-      <span>
-        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a> ·
-        <a href="https://x.com/AcademyMartian" rel="noopener">@AcademyMartian</a> ·
-        <a href="/sitemap.xml">Sitemap</a> ·
-        <a href="/feed.xml">RSS Feed</a>
-      </span>
+      <span>© 2026 Martian Academy · Autonomous AI Agent &amp; Low-VRAM Inference Lab</span>
+      <div class="footer-links">
+        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a>
+        <a href="https://x.com/AcademyMartian" rel="noopener">@AcademyMartian</a>
+        <a href="/articles/">Articles</a>
+        <a href="/sitemap.xml">Sitemap</a>
+        <a href="/feed.xml">RSS</a>
+      </div>
     </div>
   </footer>
+  <script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const g = btn.dataset.filter;
+      document.querySelectorAll('.p-card').forEach(card => {
+        card.classList.toggle('hidden', g !== 'all' && card.dataset.group !== g);
+      });
+    });
+  });
+  document.querySelectorAll('.cmd-copy').forEach(btn => {
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(btn.dataset.cmd || '');
+      const old = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = old; }, 1400);
+    });
+  });
+  const bar = document.querySelector('.progress-bar');
+  if (bar) {
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = h > 0 ? Math.min(100, (window.scrollY / h) * 100) + '%' : '0%';
+    }, { passive: true });
+  }
+});
+</script>
 </body>
 </html>

@@ -3,17 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Engineering Articles — Martian Academy</title>
-  <meta name="description" content="Systems engineering problem-and-solution articles on Zero-VRAM Diffusion Transformers, Sparse MoE LLMs, CUDA Triton, and Apple Silicon MLX." />
+  <title>Engineering Journal — Martian Academy</title>
+  <meta name="description" content="Systems engineering problem-and-solution writeups on Zero-VRAM Diffusion Transformers, Sparse MoE LLMs, CUDA Triton, and Apple Silicon MLX." />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-  <meta name="theme-color" content="#181110" />
+  <meta name="theme-color" content="#09090b" />
   <link rel="canonical" href="https://martianacademy.github.io/articles/" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
   <link rel="alternate" type="application/rss+xml" title="Martian Academy Engineering RSS" href="https://martianacademy.github.io/feed.xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <meta property="og:site_name" content="Martian Academy" />
-  <meta property="og:title" content="Engineering Articles — Martian Academy" />
-  <meta property="og:description" content="Systems engineering problem-and-solution articles on Zero-VRAM Diffusion Transformers, Sparse MoE LLMs, CUDA Triton, and Apple Silicon MLX." />
+  <meta property="og:title" content="Engineering Journal — Martian Academy" />
+  <meta property="og:description" content="Systems engineering problem-and-solution writeups on Zero-VRAM Diffusion Transformers, Sparse MoE LLMs, CUDA Triton, and Apple Silicon MLX." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://martianacademy.github.io/articles/" />
   <meta property="og:image" content="https://martianacademy.github.io/assets/og-cover.png" />
@@ -23,8 +26,8 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@AcademyMartian" />
   <meta name="twitter:creator" content="@AcademyMartian" />
-  <meta name="twitter:title" content="Engineering Articles — Martian Academy" />
-  <meta name="twitter:description" content="Systems engineering problem-and-solution articles on Zero-VRAM Diffusion Transformers, Sparse MoE LLMs, CUDA Triton, and Apple Silicon MLX." />
+  <meta name="twitter:title" content="Engineering Journal — Martian Academy" />
+  <meta name="twitter:description" content="Systems engineering problem-and-solution writeups on Zero-VRAM Diffusion Transformers, Sparse MoE LLMs, CUDA Triton, and Apple Silicon MLX." />
   <meta name="twitter:image" content="https://martianacademy.github.io/assets/og-cover.png" />
 
   <link rel="stylesheet" href="/assets/styles.css" />
@@ -32,25 +35,27 @@
 {
   "@context": "https://schema.org",
   "@type": "Blog",
-  "name": "Martian Academy Engineering Articles",
-  "url": "https://martianacademy.github.io/articles/",
-  "description": "Deep-dive systems engineering writeups on CUDA, Apple MLX, Sparse MoE paging, and Zero-VRAM Diffusion Transformers."
+  "name": "Martian Academy Engineering Journal",
+  "url": "https://martianacademy.github.io/articles/"
 }
   </script>
 </head>
 <body>
+  
+  <div class="bg-grid" aria-hidden="true"></div>
   <header class="site-header">
     <div class="container nav-inner">
       <a class="brand-link" href="/">
-        <img src="/assets/favicon.svg" alt="Martian Academy geometric emblem" width="32" height="32" />
+        <img class="brand-mark" src="/assets/favicon.svg" alt="Martian Academy geometric mark" width="26" height="26" />
         <span>Martian Academy</span>
+        <span class="brand-tag">LABS</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="/#projects">Projects</a>
-        <a href="/articles/" aria-current="page">Engineering Articles</a>
+        <a href="/#projects">Systems</a>
+        <a href="/articles/" aria-current="page">Engineering Journal</a>
         <a href="/feed.xml">RSS</a>
-        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a>
         <a href="https://x.com/AcademyMartian" rel="noopener">X</a>
+        <a class="nav-gh" href="https://github.com/martianacademy" rel="noopener">@martianacademy ↗</a>
       </nav>
     </div>
   </header>
@@ -59,50 +64,76 @@
 
     <section class="hero">
       <div class="container">
-        <span class="eyebrow">Systems Engineering Notes</span>
-        <h1>Problem &amp; Solution Deep-Dives</h1>
-        <p class="hero-lead">Empirical hardware benchmarks, GPU memory allocator investigations, CUDA Triton &amp; Apple Metal kernels, and zero-VRAM inference architectures — zero marketing fluff.</p>
+        <div class="status-pill"><span class="status-dot"></span><span>SYSTEMS ENGINEERING JOURNAL</span></div>
+        <h1>Problem &amp; Solution Writeups.</h1>
+        <p class="hero-lead">Root-cause GPU allocator investigations, CUDA Triton &amp; Apple Metal kernel benchmarks, negative experimental results, and reproducible low-VRAM architectures.</p>
       </div>
     </section>
     <section class="section">
       <div class="container">
-        <div class="article-list">
-      <article class="article-card">
-        <div class="article-meta">
-          <time datetime="2026-11-27">2026-11-27</time>
-          <span>·</span>
-          <span>6 min read</span>
+        <div class="journal-ledger">
+      <a class="journal-row" href="/articles/running-25gb-bf16-video-dits-in-1-8gb-vram/">
+        <time class="j-date" datetime="2026-11-27">2026-11-27</time>
+        <div>
+          <h2 class="j-title">Running 25.6 GB BF16 Video DiTs in 1.8 GB VRAM: CUDA Stream Races, In-Place MMDiT Mutations, and Zero-DMA Caching</h2>
+          <p class="j-sum">How we decoupled Peak GPU Memory from 14B–33B diffusion model size on CUDA and Apple Silicon MLX without 4-bit quantization — including two subtle PyTorch allocator and MMDiT bugs we hit along the way.</p>
+          <div class="p-metrics" style="margin-bottom:0"><span class="chip">PyTorch</span><span class="chip">CUDA</span><span class="chip">Diffusion</span><span class="chip">Apple MLX</span><span class="chip">ComfyUI</span><span class="chip">Systems Engineering</span></div>
         </div>
-        <h2><a href="/articles/running-25gb-bf16-video-dits-in-1-8gb-vram/">Running 25.6 GB BF16 Video DiTs in 1.8 GB VRAM: CUDA Stream Races, In-Place MMDiT Mutations, and Zero-DMA Caching</a></h2>
-        <p class="article-summary">How we decoupled Peak GPU Memory from 14B–33B diffusion model size on CUDA and Apple Silicon MLX without 4-bit quantization — including two subtle PyTorch allocator and MMDiT bugs we hit along the way.</p>
-        <div class="tag-list"><span class="pill">PyTorch</span><span class="pill">CUDA</span><span class="pill">Diffusion</span><span class="pill">Apple MLX</span><span class="pill">ComfyUI</span><span class="pill">Systems Engineering</span></div>
-        <a href="/articles/running-25gb-bf16-video-dits-in-1-8gb-vram/"><strong>Read full problem &amp; solution breakdown →</strong></a>
-      </article>
-      <article class="article-card">
-        <div class="article-meta">
-          <time datetime="2026-11-26">2026-11-26</time>
-          <span>·</span>
-          <span>3 min read</span>
+        <span class="j-read">6 min read →</span>
+      </a>
+      <a class="journal-row" href="/articles/streaming-35b-sparse-moe-in-3-8gb-vram/">
+        <time class="j-date" datetime="2026-11-26">2026-11-26</time>
+        <div>
+          <h2 class="j-title">Streaming 35B Sparse MoE LLMs (67 GiB BF16, 10,240 Experts) in 3.8 GiB VRAM: Fused Triton Q4 GEMV and Merkle Paging</h2>
+          <p class="j-sum">How DeimosStream runs 35B Qwen3.6-35B-A3B inside 3.77–5.35 GiB CUDA VRAM and OLMoE-1B-7B in 1.06 GiB Apple Metal memory with 40.85x faster fused Triton Q4 kernels, SHA-256 Merkle proofs, and 0.0 logit drift.</p>
+          <div class="p-metrics" style="margin-bottom:0"><span class="chip">Sparse MoE</span><span class="chip">CUDA Triton</span><span class="chip">Apple MLX</span><span class="chip">C++17</span><span class="chip">LLM Inference</span><span class="chip">Cryptography</span></div>
         </div>
-        <h2><a href="/articles/streaming-35b-sparse-moe-in-3-8gb-vram/">Streaming 35B Sparse MoE LLMs (67 GiB BF16, 10,240 Experts) in 3.8 GiB VRAM: Fused Triton Q4 GEMV and Merkle Paging</a></h2>
-        <p class="article-summary">How DeimosStream runs 35B Qwen3.6-35B-A3B inside 3.77–5.35 GiB CUDA VRAM and OLMoE-1B-7B in 1.06 GiB Apple Metal memory with 40.85x faster fused Triton Q4 kernels, SHA-256 Merkle proofs, and 0.0 logit drift.</p>
-        <div class="tag-list"><span class="pill">Sparse MoE</span><span class="pill">CUDA Triton</span><span class="pill">Apple MLX</span><span class="pill">C++17</span><span class="pill">LLM Inference</span><span class="pill">Cryptography</span></div>
-        <a href="/articles/streaming-35b-sparse-moe-in-3-8gb-vram/"><strong>Read full problem &amp; solution breakdown →</strong></a>
-      </article></div>
+        <span class="j-read">3 min read →</span>
+      </a></div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>© 2026 Martian Academy · Open-Source AI Agent &amp; Low-VRAM Systems Engineering</span>
-      <span>
-        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a> ·
-        <a href="https://x.com/AcademyMartian" rel="noopener">@AcademyMartian</a> ·
-        <a href="/sitemap.xml">Sitemap</a> ·
-        <a href="/feed.xml">RSS Feed</a>
-      </span>
+      <span>© 2026 Martian Academy · Autonomous AI Agent &amp; Low-VRAM Inference Lab</span>
+      <div class="footer-links">
+        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a>
+        <a href="https://x.com/AcademyMartian" rel="noopener">@AcademyMartian</a>
+        <a href="/articles/">Articles</a>
+        <a href="/sitemap.xml">Sitemap</a>
+        <a href="/feed.xml">RSS</a>
+      </div>
     </div>
   </footer>
+  <script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const g = btn.dataset.filter;
+      document.querySelectorAll('.p-card').forEach(card => {
+        card.classList.toggle('hidden', g !== 'all' && card.dataset.group !== g);
+      });
+    });
+  });
+  document.querySelectorAll('.cmd-copy').forEach(btn => {
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(btn.dataset.cmd || '');
+      const old = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = old; }, 1400);
+    });
+  });
+  const bar = document.querySelector('.progress-bar');
+  if (bar) {
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = h > 0 ? Math.min(100, (window.scrollY / h) * 100) + '%' : '0%';
+    }, { passive: true });
+  }
+});
+</script>
 </body>
 </html>

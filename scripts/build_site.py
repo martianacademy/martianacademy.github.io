@@ -1,9 +1,8 @@
 """Static HTML5 & Technical SEO builder for https://martianacademy.github.io.
 
-Generates pre-rendered semantic HTML pages (`index.html`, `articles/index.html`,
-`articles/<slug>/index.html`), Schema.org JSON-LD (`Organization`, `ItemList`,
-`Blog`, `TechArticle`, `BreadcrumbList`), `sitemap.xml`, `robots.txt`, `feed.xml`,
-and `.nojekyll` using only the Python standard library.
+Renders a minimal modern dark systems-lab UI (#09090B canvas + 1px #EE6A3E hairline
+accents) with full pre-rendered semantic HTML5, Schema.org JSON-LD, `sitemap.xml`,
+`robots.txt`, and `feed.xml` (zero external dependencies).
 """
 
 from __future__ import annotations
@@ -12,8 +11,9 @@ from datetime import datetime, timezone
 import html
 import json
 from pathlib import Path
+import re
 import sys
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT_DIR = SCRIPT_DIR.parent
@@ -21,11 +21,50 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from md_parser import estimate_reading_minutes, markdown_to_html, parse_frontmatter  # noqa: E402
+from seo_feeds import write_seo_feeds  # noqa: E402
 
 SITE_URL = "https://martianacademy.github.io"
 SITE_NAME = "Martian Academy"
 TWITTER_HANDLE = "@AcademyMartian"
 DEFAULT_OG_IMAGE = f"{SITE_URL}/assets/og-cover.png"
+
+UI_SCRIPT = """<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const g = btn.dataset.filter;
+      document.querySelectorAll('.p-card').forEach(card => {
+        card.classList.toggle('hidden', g !== 'all' && card.dataset.group !== g);
+      });
+    });
+  });
+  document.querySelectorAll('.cmd-copy').forEach(btn => {
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(btn.dataset.cmd || '');
+      const old = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = old; }, 1400);
+    });
+  });
+  const bar = document.querySelector('.progress-bar');
+  if (bar) {
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = h > 0 ? Math.min(100, (window.scrollY / h) * 100) + '%' : '0%';
+    }, { passive: true });
+  }
+});
+</script>"""
+
+
+def _extract_toc(body_html: str) -> List[Tuple[str, str]]:
+    items: List[Tuple[str, str]] = []
+    for m in re.finditer(r'<h2 id="([^"]+)">(.*?)</h2>', body_html):
+        clean_lbl = html.unescape(re.sub(r"<[^>]+>", "", m.group(2)))
+        items.append((m.group(1), clean_lbl))
+    return items
 
 
 def _page_shell(
@@ -38,18 +77,16 @@ def _page_shell(
     body_html: str,
     active_nav: str = "home",
     published_iso: str = "",
+    with_progress: bool = False,
 ) -> str:
     canonical_url = f"{SITE_URL}{canonical_path}"
     esc_title = html.escape(title, quote=True)
     esc_desc = html.escape(description, quote=True)
     ld_script = json.dumps(json_ld, ensure_ascii=False, indent=2)
-    pub_meta = (
-        f'\n  <meta property="article:published_time" content="{published_iso}" />'
-        if published_iso
-        else ""
-    )
+    pub_meta = f'\n  <meta property="article:published_time" content="{published_iso}" />' if published_iso else ""
     home_curr = ' aria-current="page"' if active_nav == "home" else ""
     art_curr = ' aria-current="page"' if active_nav == "articles" else ""
+    prog_div = '<div class="progress-bar" aria-hidden="true"></div>' if with_progress else ""
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -59,10 +96,13 @@ def _page_shell(
   <title>{esc_title}</title>
   <meta name="description" content="{esc_desc}" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-  <meta name="theme-color" content="#181110" />
+  <meta name="theme-color" content="#09090b" />
   <link rel="canonical" href="{canonical_url}" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
   <link rel="alternate" type="application/rss+xml" title="{SITE_NAME} Engineering RSS" href="{SITE_URL}/feed.xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <meta property="og:site_name" content="{SITE_NAME}" />
   <meta property="og:title" content="{esc_title}" />
@@ -86,18 +126,21 @@ def _page_shell(
   </script>
 </head>
 <body>
+  {prog_div}
+  <div class="bg-grid" aria-hidden="true"></div>
   <header class="site-header">
     <div class="container nav-inner">
       <a class="brand-link" href="/">
-        <img src="/assets/favicon.svg" alt="Martian Academy geometric emblem" width="32" height="32" />
+        <img class="brand-mark" src="/assets/favicon.svg" alt="Martian Academy geometric mark" width="26" height="26" />
         <span>Martian Academy</span>
+        <span class="brand-tag">LABS</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="/#projects"{home_curr}>Projects</a>
-        <a href="/articles/"{art_curr}>Engineering Articles</a>
+        <a href="/#projects"{home_curr}>Systems</a>
+        <a href="/articles/"{art_curr}>Engineering Journal</a>
         <a href="/feed.xml">RSS</a>
-        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a>
         <a href="https://x.com/AcademyMartian" rel="noopener">X</a>
+        <a class="nav-gh" href="https://github.com/martianacademy" rel="noopener">@martianacademy ↗</a>
       </nav>
     </div>
   </header>
@@ -108,72 +151,84 @@ def _page_shell(
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>© {datetime.now(timezone.utc).year} Martian Academy · Open-Source AI Agent &amp; Low-VRAM Systems Engineering</span>
-      <span>
-        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a> ·
-        <a href="https://x.com/AcademyMartian" rel="noopener">@AcademyMartian</a> ·
-        <a href="/sitemap.xml">Sitemap</a> ·
-        <a href="/feed.xml">RSS Feed</a>
-      </span>
+      <span>© {datetime.now(timezone.utc).year} Martian Academy · Autonomous AI Agent &amp; Low-VRAM Inference Lab</span>
+      <div class="footer-links">
+        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a>
+        <a href="https://x.com/AcademyMartian" rel="noopener">@AcademyMartian</a>
+        <a href="/articles/">Articles</a>
+        <a href="/sitemap.xml">Sitemap</a>
+        <a href="/feed.xml">RSS</a>
+      </div>
     </div>
   </footer>
+  {UI_SCRIPT}
 </body>
 </html>
 """
 
 
-def _render_project_card(p: Dict[str, Any]) -> str:
+def _render_project_card(p: Dict[str, Any], idx_code: str = "") -> str:
+    group = html.escape(str(p.get("group") or "tooling"), quote=True)
     icon_html = (
-        f'<img class="project-icon" src="{html.escape(p["icon"], quote=True)}" alt="{html.escape(p["name"], quote=True)} icon" loading="lazy" />'
+        f'<img class="p-icon" src="{html.escape(p["icon"], quote=True)}" alt="{html.escape(p["name"], quote=True)} icon" loading="lazy" />'
         if p.get("icon")
-        else f'<div class="project-glyph" aria-hidden="true">{html.escape(p["name"][:2].upper())}</div>'
+        else f'<div class="p-glyph" aria-hidden="true">{html.escape(idx_code or p["name"][:2].upper())}</div>'
     )
-    metrics_html = "".join(
-        f'<span class="pill pill-accent">{html.escape(m)}</span>' for m in p.get("metrics", [])
+    cmd = str(p.get("install_cmd") or "").strip()
+    cmd_html = (
+        f'<div class="cmd-box"><span>$ {html.escape(cmd)}</span>'
+        f'<button type="button" class="cmd-copy" data-cmd="{html.escape(cmd, quote=True)}">Copy</button></div>'
+        if cmd
+        else ""
     )
-    stack_html = "".join(f'<span class="pill">{html.escape(s)}</span>' for s in p.get("stack", []))
+    metrics_html = "".join(f'<span class="chip chip-outline">{html.escape(m)}</span>' for m in p.get("metrics", []))
+    stack_str = " · ".join(html.escape(s) for s in p.get("stack", [])[:4])
     live_link = (
-        f'<a href="{html.escape(p["live_url"], quote=True)}" rel="noopener">{html.escape(p["live_label"] or "Live")} →</a>'
+        f'<a href="{html.escape(p["live_url"], quote=True)}" rel="noopener">{html.escape(p["live_label"] or "Live")} ↗</a>'
         if p.get("live_url")
         else ""
     )
     return f"""
-      <article class="project-card">
+      <article class="p-card" data-group="{group}">
         <div>
-          <div class="project-top">
-            {icon_html}
-            <div>
-              <div class="project-cat">{html.escape(p["category"])}</div>
-              <h3 class="project-name"><a href="{html.escape(p["github_url"], quote=True)}" rel="noopener">{html.escape(p["name"])}</a></h3>
+          <div class="p-head">
+            <div class="p-id">
+              {icon_html}
+              <div>
+                <div class="p-cat">{html.escape(p["category"])}</div>
+                <h3 class="p-name"><a href="{html.escape(p["github_url"], quote=True)}" rel="noopener">{html.escape(p["name"])}</a></h3>
+              </div>
             </div>
+            <a class="p-arrow" href="{html.escape(p["github_url"], quote=True)}" aria-label="Open {html.escape(p["name"], quote=True)} on GitHub" rel="noopener">↗</a>
           </div>
-          <p class="project-tagline">{html.escape(p["tagline"])}</p>
-          <p class="project-desc">{html.escape(p["description"])}</p>
-          <div class="metric-pills">{metrics_html}</div>
-          <div class="tag-list">{stack_html}</div>
+          <p class="p-tagline">{html.escape(p["tagline"])}</p>
+          <p class="p-desc">{html.escape(p["description"])}</p>
+          {cmd_html}
+          <div class="p-metrics">{metrics_html}</div>
         </div>
-        <div class="card-links">
-          <a href="{html.escape(p["github_url"], quote=True)}" rel="noopener">GitHub Repository →</a>
-          {live_link}
+        <div class="p-foot">
+          <div class="p-links">
+            <a href="{html.escape(p["github_url"], quote=True)}" rel="noopener">Source ↗</a>
+            {live_link}
+          </div>
+          <span class="p-stack">{stack_str}</span>
         </div>
       </article>"""
 
 
-def _render_article_card(post: Dict[str, Any], heading_tag: str = "h3") -> str:
-    tags_html = "".join(f'<span class="pill">{html.escape(t)}</span>' for t in post.get("tags", []))
+def _render_journal_row(post: Dict[str, Any], heading_tag: str = "h3") -> str:
+    chips = "".join(f'<span class="chip">{html.escape(t)}</span>' for t in post.get("tags", []))
     url = f"/articles/{post['slug']}/"
     return f"""
-      <article class="article-card">
-        <div class="article-meta">
-          <time datetime="{post['date']}">{post['date']}</time>
-          <span>·</span>
-          <span>{post['reading_min']} min read</span>
+      <a class="journal-row" href="{url}">
+        <time class="j-date" datetime="{post['date']}">{post['date']}</time>
+        <div>
+          <{heading_tag} class="j-title">{html.escape(post['title'])}</{heading_tag}>
+          <p class="j-sum">{html.escape(post['summary'])}</p>
+          <div class="p-metrics" style="margin-bottom:0">{chips}</div>
         </div>
-        <{heading_tag}><a href="{url}">{html.escape(post['title'])}</a></{heading_tag}>
-        <p class="article-summary">{html.escape(post['summary'])}</p>
-        <div class="tag-list">{tags_html}</div>
-        <a href="{url}"><strong>Read full problem &amp; solution breakdown →</strong></a>
-      </article>"""
+        <span class="j-read">{post['reading_min']} min read →</span>
+      </a>"""
 
 
 def load_posts() -> List[Dict[str, Any]]:
@@ -202,32 +257,40 @@ def build_all() -> None:
     projects: List[Dict[str, Any]] = json.loads((ROOT_DIR / "data" / "projects.json").read_text(encoding="utf-8"))
     posts = load_posts()
 
-    # 1. Build standalone SEO page for each article
+    # 1. Standalone SEO Article Pages with Sticky TOC & Reading Progress Hairline
     for post in posts:
         art_dir = ROOT_DIR / "articles" / post["slug"]
         art_dir.mkdir(parents=True, exist_ok=True)
-        tags_html = "".join(f'<span class="pill pill-accent">{html.escape(t)}</span>' for t in post["tags"])
+        tags_html = "".join(f'<span class="chip chip-outline">{html.escape(t)}</span>' for t in post["tags"])
+        toc_links = "".join(
+            f'<a href="#{html.escape(sec_id, quote=True)}">{html.escape(lbl)}</a>'
+            for sec_id, lbl in _extract_toc(post["body_html"])
+        )
+        toc_html = (
+            f'<aside class="toc-aside" aria-label="Table of contents"><div class="toc-title">On This Page</div>{toc_links}</aside>'
+            if toc_links
+            else '<aside class="toc-aside"></aside>'
+        )
         art_body = f"""
-    <article class="article-shell" itemscope itemtype="https://schema.org/TechArticle">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Home</a> / <a href="/articles/">Engineering Articles</a> / <span>{html.escape(post['slug'])}</span>
-      </nav>
-      <header class="article-header">
-        <div class="article-meta">
-          <time datetime="{post['date']}" itemprop="datePublished">{post['date']}</time>
-          <span>·</span>
-          <span>{post['reading_min']} min read</span>
-          <span>·</span>
-          <span itemprop="author">{html.escape(post['author'])}</span>
-        </div>
-        <h1 itemprop="headline">{html.escape(post['title'])}</h1>
-        <p class="hero-lead" itemprop="description">{html.escape(post['summary'])}</p>
-        <div class="tag-list">{tags_html}</div>
-      </header>
-      <div class="article-body" itemprop="articleBody">
+    <div class="article-layout">
+      <article itemscope itemtype="https://schema.org/TechArticle">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a> &nbsp;/&nbsp; <a href="/articles/">Journal</a> &nbsp;/&nbsp; <span>{html.escape(post['date'])}</span>
+        </nav>
+        <header class="article-header">
+          <div class="j-date">
+            <time datetime="{post['date']}" itemprop="datePublished">{post['date']}</time> · {post['reading_min']} min read · <span itemprop="author">{html.escape(post['author'])}</span>
+          </div>
+          <h1 itemprop="headline">{html.escape(post['title'])}</h1>
+          <p class="hero-lead" style="margin-bottom:18px" itemprop="description">{html.escape(post['summary'])}</p>
+          <div class="p-metrics">{tags_html}</div>
+        </header>
+        <div class="article-body" itemprop="articleBody">
 {post['body_html']}
-      </div>
-    </article>"""
+        </div>
+      </article>
+      {toc_html}
+    </div>"""
 
         art_ld = [
             {
@@ -253,7 +316,7 @@ def build_all() -> None:
                 "@type": "BreadcrumbList",
                 "itemListElement": [
                     {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE_URL}/"},
-                    {"@type": "ListItem", "position": 2, "name": "Articles", "item": f"{SITE_URL}/articles/"},
+                    {"@type": "ListItem", "position": 2, "name": "Engineering Journal", "item": f"{SITE_URL}/articles/"},
                     {"@type": "ListItem", "position": 3, "name": post["title"], "item": f"{SITE_URL}/articles/{post['slug']}/"},
                 ],
             },
@@ -268,86 +331,117 @@ def build_all() -> None:
                 body_html=art_body,
                 active_nav="articles",
                 published_iso=f"{post['date']}T00:00:00Z",
+                with_progress=True,
             ),
             encoding="utf-8",
         )
 
-    # 2. Build /articles/index.html archive
+    # 2. /articles/index.html Engineering Journal Ledger
     articles_dir = ROOT_DIR / "articles"
     articles_dir.mkdir(parents=True, exist_ok=True)
-    archive_cards = "".join(_render_article_card(p, heading_tag="h2") for p in posts)
+    archive_rows = "".join(_render_journal_row(p, heading_tag="h2") for p in posts)
     archive_body = f"""
     <section class="hero">
       <div class="container">
-        <span class="eyebrow">Systems Engineering Notes</span>
-        <h1>Problem &amp; Solution Deep-Dives</h1>
-        <p class="hero-lead">Empirical hardware benchmarks, GPU memory allocator investigations, CUDA Triton &amp; Apple Metal kernels, and zero-VRAM inference architectures — zero marketing fluff.</p>
+        <div class="status-pill"><span class="status-dot"></span><span>SYSTEMS ENGINEERING JOURNAL</span></div>
+        <h1>Problem &amp; Solution Writeups.</h1>
+        <p class="hero-lead">Root-cause GPU allocator investigations, CUDA Triton &amp; Apple Metal kernel benchmarks, negative experimental results, and reproducible low-VRAM architectures.</p>
       </div>
     </section>
     <section class="section">
       <div class="container">
-        <div class="article-list">{archive_cards}</div>
+        <div class="journal-ledger">{archive_rows}</div>
       </div>
     </section>"""
-    archive_ld = {
-        "@context": "https://schema.org",
-        "@type": "Blog",
-        "name": f"{SITE_NAME} Engineering Articles",
-        "url": f"{SITE_URL}/articles/",
-        "description": "Deep-dive systems engineering writeups on CUDA, Apple MLX, Sparse MoE paging, and Zero-VRAM Diffusion Transformers.",
-    }
     (articles_dir / "index.html").write_text(
         _page_shell(
-            title=f"Engineering Articles — {SITE_NAME}",
-            description="Systems engineering problem-and-solution articles on Zero-VRAM Diffusion Transformers, Sparse MoE LLMs, CUDA Triton, and Apple Silicon MLX.",
+            title=f"Engineering Journal — {SITE_NAME}",
+            description="Systems engineering problem-and-solution writeups on Zero-VRAM Diffusion Transformers, Sparse MoE LLMs, CUDA Triton, and Apple Silicon MLX.",
             canonical_path="/articles/",
             og_type="website",
-            json_ld=archive_ld,
+            json_ld={"@context": "https://schema.org", "@type": "Blog", "name": f"{SITE_NAME} Engineering Journal", "url": f"{SITE_URL}/articles/"},
             body_html=archive_body,
             active_nav="articles",
         ),
         encoding="utf-8",
     )
 
-    # 3. Build /index.html homepage
-    proj_cards = "".join(_render_project_card(p) for p in projects)
-    home_articles = "".join(_render_article_card(p, heading_tag="h3") for p in posts)
+    # 3. /index.html Modern Minimal Dark Homepage
+    featured = [p for p in projects if p.get("featured")]
+    secondary = [p for p in projects if not p.get("featured")]
+    bento_html = "".join(_render_project_card(p) for p in featured)
+    tools_html = "".join(_render_project_card(p, idx_code=f"0{i+1}") for i, p in enumerate(secondary))
+    home_journal = "".join(_render_journal_row(p, heading_tag="h3") for p in posts)
+
     home_body = f"""
     <section class="hero">
       <div class="container">
-        <span class="eyebrow">Open-Source AI Systems Lab</span>
-        <h1>Autonomous Agent Infrastructure &amp; Low-VRAM Local Inference.</h1>
-        <p class="hero-lead">We build high-efficiency systems software for multi-agent coding workbenches and memory-bounded LLM &amp; Diffusion execution across NVIDIA CUDA, Triton, C++17, and Apple Silicon Metal (MLX).</p>
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span>PhobosStream v0.5.0 &amp; DeimosStream v0.5.0 — Live on PyPI &amp; Comfy Registry</span>
+        </div>
+        <h1>Systems infrastructure for autonomous agents &amp; memory-bounded AI.</h1>
+        <p class="hero-lead">Martian Academy builds open-source multi-agent coding workbenches and low-VRAM streaming engines across NVIDIA CUDA, Triton, C++17, and Apple Silicon Metal — engineered to run 14B–35B+ models on consumer hardware without sacrificing precision.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#projects">Explore Open-Source Projects</a>
-          <a class="btn" href="/articles/">Read Engineering Articles</a>
-          <a class="btn" href="https://github.com/martianacademy" rel="noopener">GitHub (@martianacademy)</a>
+          <a class="btn btn-outline-accent" href="#projects">Explore Open-Source Systems ↓</a>
+          <a class="btn" href="/articles/">Read Engineering Journal →</a>
+          <a class="btn" href="https://github.com/martianacademy" rel="noopener">GitHub (@martianacademy) ↗</a>
         </div>
       </div>
     </section>
 
+    <div class="container">
+      <div class="stats-strip" aria-label="Verified hardware telemetry">
+        <div class="stat-cell">
+          <div class="stat-val">1.76 GiB</div>
+          <div class="stat-lbl">Peak VRAM running 25.6 GB BF16 HunyuanVideo-13B</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-val">3.77 GiB</div>
+          <div class="stat-lbl">Peak VRAM streaming 35B Qwen3.6 MoE (10,240 experts)</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-val">40.85×</div>
+          <div class="stat-lbl">Fused CUDA Triton Q4 GEMV speedup over PyTorch</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-val">100% MIT</div>
+          <div class="stat-lbl">Open-source engines, ComfyUI nodes &amp; ACP tooling</div>
+        </div>
+      </div>
+    </div>
+
     <section class="section" id="projects">
       <div class="container">
-        <div class="section-header">
+        <div class="section-head">
           <div>
-            <h2 class="section-title">Open-Source Systems &amp; Developer Tools</h2>
-            <p class="section-sub">Production engines, ComfyUI nodes, ACP coding agents, and developer SDKs shipped under open licenses.</p>
+            <div class="section-kicker">Open-Source Architecture</div>
+            <h2 class="section-title">Core Engines &amp; Workbenches</h2>
+            <p class="section-sub">Flagship streaming runtimes, multi-agent IDEs, and developer SDKs.</p>
+          </div>
+          <div class="filter-bar" role="tablist" aria-label="Filter projects">
+            <button type="button" class="filter-btn active" data-filter="all">All ({len(projects)})</button>
+            <button type="button" class="filter-btn" data-filter="inference">Inference Engines</button>
+            <button type="button" class="filter-btn" data-filter="agents">Agent Infra</button>
+            <button type="button" class="filter-btn" data-filter="tooling">Tooling &amp; SDKs</button>
           </div>
         </div>
-        <div class="project-grid">{proj_cards}</div>
+        <div class="bento-grid">{bento_html}</div>
+        <div class="tool-grid">{tools_html}</div>
       </div>
     </section>
 
     <section class="section" id="articles">
       <div class="container">
-        <div class="section-header">
+        <div class="section-head">
           <div>
-            <h2 class="section-title">Latest Engineering Articles</h2>
-            <p class="section-sub">Problem statements, root-cause debugging notes, negative benchmark results, and verified hardware measurements.</p>
+            <div class="section-kicker">Engineering Notes</div>
+            <h2 class="section-title">Problem &amp; Solution Deep-Dives</h2>
+            <p class="section-sub">Measured hardware benchmarks, subtle PyTorch &amp; CUDA bugs, and architectural trade-offs.</p>
           </div>
-          <a href="/articles/">View all articles &amp; RSS →</a>
+          <a class="btn" href="/articles/">All Articles &amp; RSS →</a>
         </div>
-        <div class="article-list">{home_articles}</div>
+        <div class="journal-ledger">{home_journal}</div>
       </div>
     </section>"""
 
@@ -395,49 +489,8 @@ def build_all() -> None:
         encoding="utf-8",
     )
 
-    # 4. Sitemap, Robots.txt, RSS 2.0 Feed, and .nojekyll
-    today = posts[0]["date"] if posts else datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    urls = [
-        (f"{SITE_URL}/", today, "1.0"),
-        (f"{SITE_URL}/articles/", today, "0.9"),
-    ] + [(f"{SITE_URL}/articles/{p['slug']}/", p["date"], "0.8") for p in posts]
-
-    sitemap_items = "\n".join(
-        f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>{mod}</lastmod>\n    <priority>{prio}</priority>\n  </url>"
-        for loc, mod, prio in urls
-    )
-    (ROOT_DIR / "sitemap.xml").write_text(
-        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sitemap_items}\n</urlset>\n',
-        encoding="utf-8",
-    )
-    (ROOT_DIR / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n",
-        encoding="utf-8",
-    )
-
-    rss_items = []
-    for p in posts:
-        link = f"{SITE_URL}/articles/{p['slug']}/"
-        pub_rfc = datetime.strptime(p["date"], "%Y-%m-%d").strftime("%a, %d %b %Y 00:00:00 +0000")
-        rss_items.append(
-            f"    <item>\n"
-            f"      <title>{html.escape(p['title'])}</title>\n"
-            f"      <link>{link}</link>\n"
-            f"      <guid isPermaLink=\"true\">{link}</guid>\n"
-            f"      <pubDate>{pub_rfc}</pubDate>\n"
-            f"      <description>{html.escape(p['summary'])}</description>\n"
-            f"    </item>"
-        )
-    (ROOT_DIR / "feed.xml").write_text(
-        f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n'
-        f"    <title>{SITE_NAME} Engineering Articles</title>\n"
-        f"    <link>{SITE_URL}/</link>\n"
-        f"    <description>Problem and solution systems engineering notes from Martian Academy.</description>\n"
-        f"    <language>en-us</language>\n"
-        f'{chr(10).join(rss_items)}\n  </channel>\n</rss>\n',
-        encoding="utf-8",
-    )
-    (ROOT_DIR / ".nojekyll").write_text("", encoding="utf-8")
+    # 4. Sitemap, Robots.txt, RSS 2.0 Feed, .nojekyll
+    write_seo_feeds(ROOT_DIR, SITE_URL, SITE_NAME, posts)
     print(f"Built {len(projects)} projects and {len(posts)} articles -> {ROOT_DIR}")
 
 
