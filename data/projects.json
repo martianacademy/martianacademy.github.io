@@ -11,7 +11,7 @@
     "stack": ["TypeScript", "Electron", "React", "ACP", "MCP"],
     "icon": "/assets/icons/olympus.png",
     "github_url": "https://github.com/martianacademy/olympus-coder",
-    "live_url": "https://olympus.marsnext.in",
+    "live_url": "https://olympuscoder.com",
     "live_label": "Website",
     "featured": true
   },
