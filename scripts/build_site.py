@@ -98,7 +98,9 @@ def _page_shell(
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
   <meta name="theme-color" content="#09090b" />
   <link rel="canonical" href="{canonical_url}" />
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <link rel="alternate" type="application/rss+xml" title="{SITE_NAME} Engineering RSS" href="{SITE_URL}/feed.xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -131,12 +133,13 @@ def _page_shell(
   <header class="site-header">
     <div class="container nav-inner">
       <a class="brand-link" href="/">
-        <img class="brand-mark" src="/assets/favicon.svg" alt="Martian Academy geometric mark" width="26" height="26" />
+        <img class="brand-mark" src="/assets/logo-64.png" alt="Martian Academy logo" width="28" height="28" />
         <span>Martian Academy</span>
         <span class="brand-tag">LABS</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="/#projects"{home_curr}>Systems</a>
+        <a href="/learn/" title="Free interactive lessons: linear algebra, machine learning and how LLMs work">Learn</a>
         <a href="/articles/"{art_curr}>Engineering Journal</a>
         <a href="/feed.xml">RSS</a>
         <a href="https://x.com/AcademyMartian" rel="noopener">X</a>
@@ -305,7 +308,7 @@ def build_all() -> None:
                     "@type": "Organization",
                     "name": SITE_NAME,
                     "url": SITE_URL,
-                    "logo": {"@type": "ImageObject", "url": f"{SITE_URL}/assets/favicon.svg"},
+                    "logo": {"@type": "ImageObject", "url": f"{SITE_URL}/assets/logo-512.png", "width": 512, "height": 512},
                 },
                 "mainEntityOfPage": f"{SITE_URL}/articles/{post['slug']}/",
                 "image": DEFAULT_OG_IMAGE,
@@ -451,7 +454,7 @@ def build_all() -> None:
             "@type": "Organization",
             "name": SITE_NAME,
             "url": SITE_URL,
-            "logo": f"{SITE_URL}/assets/favicon.svg",
+            "logo": f"{SITE_URL}/assets/logo-512.png",
             "sameAs": [
                 "https://github.com/martianacademy",
                 "https://x.com/AcademyMartian",
