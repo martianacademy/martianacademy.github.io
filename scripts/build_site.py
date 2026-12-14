@@ -93,7 +93,7 @@ def _page_shell(
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="google-site-verification" content="WzQN9lkiTKx4QrJGp1op-ZnG_VdEc24eI27Do-H2QCE" />
+  <meta name="google-site-verification" content="CZRYW1y2_sVxzeTn7hteTwAFIAXnWtfSqV2T8RQGFF0" />
   <title>{esc_title}</title>
   <meta name="description" content="{esc_desc}" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
