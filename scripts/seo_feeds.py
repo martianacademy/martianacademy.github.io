@@ -23,7 +23,7 @@ def write_seo_feeds(root_dir: Path, site_url: str, site_name: str, posts: List[D
         encoding="utf-8",
     )
     (root_dir / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\n\nSitemap: {site_url}/sitemap.xml\n",
+        f"User-agent: *\nAllow: /\n\nSitemap: {site_url}/sitemap.xml\nSitemap: {site_url}/learn/sitemap.xml\n",  # /learn/ = martianacademy/learn repo
         encoding="utf-8",
     )
 
