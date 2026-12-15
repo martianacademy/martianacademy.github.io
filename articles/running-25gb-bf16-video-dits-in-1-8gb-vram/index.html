@@ -12,7 +12,6 @@
   <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
-  <link rel="alternate" type="application/rss+xml" title="Martian Academy Engineering RSS" href="https://martianacademy.github.io/feed.xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -77,12 +76,6 @@
       {
         "@type": "ListItem",
         "position": 2,
-        "name": "Engineering Journal",
-        "item": "https://martianacademy.github.io/articles/"
-      },
-      {
-        "@type": "ListItem",
-        "position": 3,
         "name": "Running 25.6 GB BF16 Video DiTs in 1.8 GB VRAM: CUDA Stream Races, In-Place MMDiT Mutations, and Zero-DMA Caching",
         "item": "https://martianacademy.github.io/articles/running-25gb-bf16-video-dits-in-1-8gb-vram/"
       }
@@ -99,15 +92,13 @@
       <a class="brand-link" href="/">
         <img class="brand-mark" src="/assets/logo-64.png" alt="Martian Academy logo" width="28" height="28" />
         <span>Martian Academy</span>
-        <span class="brand-tag">LABS</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="/#projects">Systems</a>
-        <a href="/learn/" title="Free interactive lessons: linear algebra, machine learning and how LLMs work">Learn</a>
-        <a href="/articles/" aria-current="page">Engineering Journal</a>
-        <a href="/feed.xml">RSS</a>
-        <a href="https://x.com/AcademyMartian" rel="noopener">X</a>
-        <a class="nav-gh" href="https://github.com/martianacademy" rel="noopener">@martianacademy ↗</a>
+        <a href="/learn/" title="Free interactive lessons: the math behind AI, from zero">Learn</a>
+        <a href="/learn/course/">Course map</a>
+        <a href="/learn/practice/">Practice</a>
+        <a href="/learn/glossary/">Glossary</a>
+        <a class="nav-gh" href="https://github.com/martianacademy/learn" rel="noopener">GitHub ↗</a>
       </nav>
     </div>
   </header>
@@ -117,7 +108,7 @@
     <div class="article-layout">
       <article itemscope itemtype="https://schema.org/TechArticle">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="/">Home</a> &nbsp;/&nbsp; <a href="/articles/">Journal</a> &nbsp;/&nbsp; <span>2026-11-27</span>
+          <a href="/">Home</a> &nbsp;/&nbsp; <span>2026-11-27</span>
         </nav>
         <header class="article-header">
           <div class="j-date">
@@ -175,36 +166,17 @@ if len(inflight_events) &gt;= 2:
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>© 2026 Martian Academy · Autonomous AI Agent &amp; Low-VRAM Inference Lab</span>
+      <span>© 2026 Martian Academy · Free, visual lessons on the math behind AI</span>
       <div class="footer-links">
-        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a>
+        <a href="/learn/">Learn</a>
+        <a href="/learn/course/">Course map</a>
+        <a href="https://github.com/martianacademy/learn" rel="noopener">GitHub</a>
         <a href="https://x.com/AcademyMartian" rel="noopener">@AcademyMartian</a>
-        <a href="/articles/">Articles</a>
-        <a href="/sitemap.xml">Sitemap</a>
-        <a href="/feed.xml">RSS</a>
       </div>
     </div>
   </footer>
   <script>
 document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const g = btn.dataset.filter;
-      document.querySelectorAll('.p-card').forEach(card => {
-        card.classList.toggle('hidden', g !== 'all' && card.dataset.group !== g);
-      });
-    });
-  });
-  document.querySelectorAll('.cmd-copy').forEach(btn => {
-    btn.addEventListener('click', () => {
-      navigator.clipboard.writeText(btn.dataset.cmd || '');
-      const old = btn.textContent;
-      btn.textContent = 'Copied';
-      setTimeout(() => { btn.textContent = old; }, 1400);
-    });
-  });
   const bar = document.querySelector('.progress-bar');
   if (bar) {
     window.addEventListener('scroll', () => {

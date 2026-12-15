@@ -1,8 +1,12 @@
 """Static HTML5 & Technical SEO builder for https://martianacademy.github.io.
 
-Renders a minimal modern dark systems-lab UI (#09090B canvas + 1px #EE6A3E hairline
-accents) with full pre-rendered semantic HTML5, Schema.org JSON-LD, `sitemap.xml`,
-`robots.txt`, and `feed.xml` (zero external dependencies).
+The root site is the front door of Martian Academy Learn (https://martianacademy.github.io/learn/,
+repo martianacademy/learn): a learning-only homepage built from `data/learn_tracks.json`.
+Minimal dark UI (#09090B canvas + 1px #EE6A3E hairline accents), pre-rendered semantic HTML5,
+Schema.org JSON-LD, `sitemap.xml`, `robots.txt` and `feed.xml` (zero external dependencies).
+
+The two older articles under /articles/<slug>/ (and the /articles/ index) are still built so their
+URLs keep working, but nothing links to them and they are left out of the sitemap.
 """
 
 from __future__ import annotations
@@ -28,26 +32,11 @@ SITE_NAME = "Martian Academy"
 TWITTER_HANDLE = "@AcademyMartian"
 DEFAULT_OG_IMAGE = f"{SITE_URL}/assets/og-cover.png"
 
+LEARN_URL = "/learn/"
+LEARN_REPO = "https://github.com/martianacademy/learn"
+
 UI_SCRIPT = """<script>
 document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const g = btn.dataset.filter;
-      document.querySelectorAll('.p-card').forEach(card => {
-        card.classList.toggle('hidden', g !== 'all' && card.dataset.group !== g);
-      });
-    });
-  });
-  document.querySelectorAll('.cmd-copy').forEach(btn => {
-    btn.addEventListener('click', () => {
-      navigator.clipboard.writeText(btn.dataset.cmd || '');
-      const old = btn.textContent;
-      btn.textContent = 'Copied';
-      setTimeout(() => { btn.textContent = old; }, 1400);
-    });
-  });
   const bar = document.querySelector('.progress-bar');
   if (bar) {
     window.addEventListener('scroll', () => {
@@ -75,7 +64,6 @@ def _page_shell(
     og_type: str,
     json_ld: Any,
     body_html: str,
-    active_nav: str = "home",
     published_iso: str = "",
     with_progress: bool = False,
 ) -> str:
@@ -84,8 +72,6 @@ def _page_shell(
     esc_desc = html.escape(description, quote=True)
     ld_script = json.dumps(json_ld, ensure_ascii=False, indent=2)
     pub_meta = f'\n  <meta property="article:published_time" content="{published_iso}" />' if published_iso else ""
-    home_curr = ' aria-current="page"' if active_nav == "home" else ""
-    art_curr = ' aria-current="page"' if active_nav == "articles" else ""
     prog_div = '<div class="progress-bar" aria-hidden="true"></div>' if with_progress else ""
 
     return f"""<!DOCTYPE html>
@@ -102,7 +88,6 @@ def _page_shell(
   <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
-  <link rel="alternate" type="application/rss+xml" title="{SITE_NAME} Engineering RSS" href="{SITE_URL}/feed.xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -136,15 +121,13 @@ def _page_shell(
       <a class="brand-link" href="/">
         <img class="brand-mark" src="/assets/logo-64.png" alt="Martian Academy logo" width="28" height="28" />
         <span>Martian Academy</span>
-        <span class="brand-tag">LABS</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="/#projects"{home_curr}>Systems</a>
-        <a href="/learn/" title="Free interactive lessons: linear algebra, machine learning and how LLMs work">Learn</a>
-        <a href="/articles/"{art_curr}>Engineering Journal</a>
-        <a href="/feed.xml">RSS</a>
-        <a href="https://x.com/AcademyMartian" rel="noopener">X</a>
-        <a class="nav-gh" href="https://github.com/martianacademy" rel="noopener">@martianacademy ↗</a>
+        <a href="{LEARN_URL}" title="Free interactive lessons: the math behind AI, from zero">Learn</a>
+        <a href="{LEARN_URL}course/">Course map</a>
+        <a href="{LEARN_URL}practice/">Practice</a>
+        <a href="{LEARN_URL}glossary/">Glossary</a>
+        <a class="nav-gh" href="{LEARN_REPO}" rel="noopener">GitHub ↗</a>
       </nav>
     </div>
   </header>
@@ -155,13 +138,12 @@ def _page_shell(
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>© {datetime.now(timezone.utc).year} Martian Academy · Autonomous AI Agent &amp; Low-VRAM Inference Lab</span>
+      <span>© {datetime.now(timezone.utc).year} Martian Academy · Free, visual lessons on the math behind AI</span>
       <div class="footer-links">
-        <a href="https://github.com/martianacademy" rel="noopener">GitHub</a>
+        <a href="{LEARN_URL}">Learn</a>
+        <a href="{LEARN_URL}course/">Course map</a>
+        <a href="{LEARN_REPO}" rel="noopener">GitHub</a>
         <a href="https://x.com/AcademyMartian" rel="noopener">@AcademyMartian</a>
-        <a href="/articles/">Articles</a>
-        <a href="/sitemap.xml">Sitemap</a>
-        <a href="/feed.xml">RSS</a>
       </div>
     </div>
   </footer>
@@ -169,55 +151,6 @@ def _page_shell(
 </body>
 </html>
 """
-
-
-def _render_project_card(p: Dict[str, Any], idx_code: str = "") -> str:
-    group = html.escape(str(p.get("group") or "tooling"), quote=True)
-    icon_html = (
-        f'<img class="p-icon" src="{html.escape(p["icon"], quote=True)}" alt="{html.escape(p["name"], quote=True)} icon" loading="lazy" />'
-        if p.get("icon")
-        else f'<div class="p-glyph" aria-hidden="true">{html.escape(idx_code or p["name"][:2].upper())}</div>'
-    )
-    cmd = str(p.get("install_cmd") or "").strip()
-    cmd_html = (
-        f'<div class="cmd-box"><span>$ {html.escape(cmd)}</span>'
-        f'<button type="button" class="cmd-copy" data-cmd="{html.escape(cmd, quote=True)}">Copy</button></div>'
-        if cmd
-        else ""
-    )
-    metrics_html = "".join(f'<span class="chip chip-outline">{html.escape(m)}</span>' for m in p.get("metrics", []))
-    stack_str = " · ".join(html.escape(s) for s in p.get("stack", [])[:4])
-    live_link = (
-        f'<a href="{html.escape(p["live_url"], quote=True)}" rel="noopener">{html.escape(p["live_label"] or "Live")} ↗</a>'
-        if p.get("live_url")
-        else ""
-    )
-    return f"""
-      <article class="p-card" data-group="{group}">
-        <div>
-          <div class="p-head">
-            <div class="p-id">
-              {icon_html}
-              <div>
-                <div class="p-cat">{html.escape(p["category"])}</div>
-                <h3 class="p-name"><a href="{html.escape(p["github_url"], quote=True)}" rel="noopener">{html.escape(p["name"])}</a></h3>
-              </div>
-            </div>
-            <a class="p-arrow" href="{html.escape(p["github_url"], quote=True)}" aria-label="Open {html.escape(p["name"], quote=True)} on GitHub" rel="noopener">↗</a>
-          </div>
-          <p class="p-tagline">{html.escape(p["tagline"])}</p>
-          <p class="p-desc">{html.escape(p["description"])}</p>
-          {cmd_html}
-          <div class="p-metrics">{metrics_html}</div>
-        </div>
-        <div class="p-foot">
-          <div class="p-links">
-            <a href="{html.escape(p["github_url"], quote=True)}" rel="noopener">Source ↗</a>
-            {live_link}
-          </div>
-          <span class="p-stack">{stack_str}</span>
-        </div>
-      </article>"""
 
 
 def _render_journal_row(post: Dict[str, Any], heading_tag: str = "h3") -> str:
@@ -258,7 +191,7 @@ def load_posts() -> List[Dict[str, Any]]:
 
 
 def build_all() -> None:
-    projects: List[Dict[str, Any]] = json.loads((ROOT_DIR / "data" / "projects.json").read_text(encoding="utf-8"))
+    tracks: List[Dict[str, Any]] = json.loads((ROOT_DIR / "data" / "learn_tracks.json").read_text(encoding="utf-8"))
     posts = load_posts()
 
     # 1. Standalone SEO Article Pages with Sticky TOC & Reading Progress Hairline
@@ -279,7 +212,7 @@ def build_all() -> None:
     <div class="article-layout">
       <article itemscope itemtype="https://schema.org/TechArticle">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="/">Home</a> &nbsp;/&nbsp; <a href="/articles/">Journal</a> &nbsp;/&nbsp; <span>{html.escape(post['date'])}</span>
+          <a href="/">Home</a> &nbsp;/&nbsp; <span>{html.escape(post['date'])}</span>
         </nav>
         <header class="article-header">
           <div class="j-date">
@@ -320,8 +253,7 @@ def build_all() -> None:
                 "@type": "BreadcrumbList",
                 "itemListElement": [
                     {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE_URL}/"},
-                    {"@type": "ListItem", "position": 2, "name": "Engineering Journal", "item": f"{SITE_URL}/articles/"},
-                    {"@type": "ListItem", "position": 3, "name": post["title"], "item": f"{SITE_URL}/articles/{post['slug']}/"},
+                    {"@type": "ListItem", "position": 2, "name": post["title"], "item": f"{SITE_URL}/articles/{post['slug']}/"},
                 ],
             },
         ]
@@ -333,14 +265,13 @@ def build_all() -> None:
                 og_type="article",
                 json_ld=art_ld,
                 body_html=art_body,
-                active_nav="articles",
                 published_iso=f"{post['date']}T00:00:00Z",
                 with_progress=True,
             ),
             encoding="utf-8",
         )
 
-    # 2. /articles/index.html Engineering Journal Ledger
+    # 2. /articles/index.html (kept at its URL so nothing 404s; not linked from any page)
     articles_dir = ROOT_DIR / "articles"
     articles_dir.mkdir(parents=True, exist_ok=True)
     archive_rows = "".join(_render_journal_row(p, heading_tag="h2") for p in posts)
@@ -365,137 +296,192 @@ def build_all() -> None:
             og_type="website",
             json_ld={"@context": "https://schema.org", "@type": "Blog", "name": f"{SITE_NAME} Engineering Journal", "url": f"{SITE_URL}/articles/"},
             body_html=archive_body,
-            active_nav="articles",
         ),
         encoding="utf-8",
     )
 
-    # 3. /index.html Modern Minimal Dark Homepage
-    featured = [p for p in projects if p.get("featured")]
-    secondary = [p for p in projects if not p.get("featured")]
-    bento_html = "".join(_render_project_card(p) for p in featured)
-    tools_html = "".join(_render_project_card(p, idx_code=f"0{i+1}") for i, p in enumerate(secondary))
-    home_journal = "".join(_render_journal_row(p, heading_tag="h3") for p in posts)
+    # 3. /index.html — learning-only homepage (front door of Martian Academy Learn)
+    n_lessons = sum(int(t["lessons"]) for t in tracks)
+    n_tracks = len(tracks)
+    track_cards = "".join(
+        f"""
+          <a class="t-card" href="{LEARN_URL}tracks/{html.escape(t['slug'], quote=True)}/">
+            <div class="t-top">
+              <span class="t-num">Track {int(t['num'])}</span>
+              <span class="t-count">{int(t['lessons'])} lesson{'s' if int(t['lessons']) != 1 else ''}</span>
+            </div>
+            <h3 class="t-title">{html.escape(t['title'])}</h3>
+            <p class="t-blurb">{html.escape(t['blurb'])}</p>
+          </a>"""
+        for t in tracks
+    )
+    learn_tools = [
+        ("playground/", "Linear algebra playground", "Graph lines, drag vectors and watch a matrix transform the plane."),
+        ("python-sandbox/", "Python sandbox", "Run Python with NumPy in your browser. Nothing to install."),
+        ("llm-xray/", "LLM X-ray", "Follow one prompt through a real tiny transformer, step by step."),
+        ("glossary/", "Glossary", "Plain-English definitions of AI terms, linked to the lessons."),
+    ]
+    tool_cards = "".join(
+        f"""
+          <a class="tool-card" href="{LEARN_URL}{path}">
+            <h3 class="tool-name">{html.escape(name)}&nbsp;<span aria-hidden="true">→</span></h3>
+            <p class="tool-desc">{html.escape(desc)}</p>
+          </a>"""
+        for path, name, desc in learn_tools
+    )
 
     home_body = f"""
     <section class="hero">
       <div class="container">
         <div class="status-pill">
           <span class="status-dot"></span>
-          <span>PhobosStream v0.5.0 &amp; DeimosStream v0.5.0 — Live on PyPI &amp; Comfy Registry</span>
+          <span>Free · {n_lessons} lessons · {n_tracks} tracks</span>
         </div>
-        <h1>Systems infrastructure for autonomous agents &amp; memory-bounded AI.</h1>
-        <p class="hero-lead">Martian Academy builds open-source multi-agent coding workbenches and low-VRAM streaming engines across NVIDIA CUDA, Triton, C++17, and Apple Silicon Metal — engineered to run 14B–35B+ models on consumer hardware without sacrificing precision.</p>
+        <h1>Learn the math behind AI, from zero.</h1>
+        <p class="hero-lead">Martian Academy is a free, visual course. Start with school arithmetic and the number line, then work through linear algebra, calculus, probability and machine learning, and finish by looking inside a tiny language model to see how LLMs work.</p>
         <div class="hero-actions">
-          <a class="btn btn-outline-accent" href="#projects">Explore Open-Source Systems ↓</a>
-          <a class="btn" href="/articles/">Read Engineering Journal →</a>
-          <a class="btn" href="https://github.com/martianacademy" rel="noopener">GitHub (@martianacademy) ↗</a>
+          <a class="btn btn-primary" href="{LEARN_URL}">Start learning →</a>
+          <a class="btn" href="{LEARN_URL}preface/">Read the introduction</a>
+          <a class="btn" href="{LEARN_URL}python-primer/">Python &amp; NumPy primer</a>
         </div>
       </div>
     </section>
 
     <div class="container">
-      <div class="stats-strip" aria-label="Verified hardware telemetry">
+      <div class="stats-strip" aria-label="The course at a glance">
         <div class="stat-cell">
-          <div class="stat-val">1.76 GiB</div>
-          <div class="stat-lbl">Peak VRAM running 25.6 GB BF16 HunyuanVideo-13B</div>
+          <div class="stat-val">{n_lessons}</div>
+          <div class="stat-lbl">Short lessons, in order</div>
         </div>
         <div class="stat-cell">
-          <div class="stat-val">3.77 GiB</div>
-          <div class="stat-lbl">Peak VRAM streaming 35B Qwen3.6 MoE (10,240 experts)</div>
+          <div class="stat-val">{n_tracks}</div>
+          <div class="stat-lbl">Tracks, from numbers to LLMs</div>
         </div>
         <div class="stat-cell">
-          <div class="stat-val">40.85×</div>
-          <div class="stat-lbl">Fused CUDA Triton Q4 GEMV speedup over PyTorch</div>
+          <div class="stat-val">0</div>
+          <div class="stat-lbl">Installs: everything runs in the browser</div>
         </div>
         <div class="stat-cell">
-          <div class="stat-val">100% MIT</div>
-          <div class="stat-lbl">Open-source engines, ComfyUI nodes &amp; ACP tooling</div>
+          <div class="stat-val">Free</div>
+          <div class="stat-lbl">No account, no sign-up</div>
         </div>
       </div>
     </div>
 
-    <section class="section" id="projects">
+    <section class="section" id="tracks">
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="section-kicker">Open-Source Architecture</div>
-            <h2 class="section-title">Core Engines &amp; Workbenches</h2>
-            <p class="section-sub">Flagship streaming runtimes, multi-agent IDEs, and developer SDKs.</p>
+            <div class="section-kicker">What you will learn</div>
+            <h2 class="section-title">{n_tracks} tracks, one path</h2>
+            <p class="section-sub">Each track builds on the one before. Start at Track 1, or jump to the part you need.</p>
           </div>
-          <div class="filter-bar" role="tablist" aria-label="Filter projects">
-            <button type="button" class="filter-btn active" data-filter="all">All ({len(projects)})</button>
-            <button type="button" class="filter-btn" data-filter="inference">Inference Engines</button>
-            <button type="button" class="filter-btn" data-filter="agents">Agent Infra</button>
-            <button type="button" class="filter-btn" data-filter="tooling">Tooling &amp; SDKs</button>
-          </div>
+          <a class="btn" href="{LEARN_URL}course/">See the full course map →</a>
         </div>
-        <div class="bento-grid">{bento_html}</div>
-        <div class="tool-grid">{tools_html}</div>
+        <div class="track-grid">{track_cards}
+        </div>
       </div>
     </section>
 
-    <section class="section" id="articles">
+    <section class="section" id="how">
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="section-kicker">Engineering Notes</div>
-            <h2 class="section-title">Problem &amp; Solution Deep-Dives</h2>
-            <p class="section-sub">Measured hardware benchmarks, subtle PyTorch &amp; CUDA bugs, and architectural trade-offs.</p>
+            <div class="section-kicker">How it works</div>
+            <h2 class="section-title">See it, practise it, code it</h2>
           </div>
-          <a class="btn" href="/articles/">All Articles &amp; RSS →</a>
         </div>
-        <div class="journal-ledger">{home_journal}</div>
+        <div class="how-grid">
+          <div class="how-cell">
+            <h3>See every idea step by step</h3>
+            <p>Interactive widgets in the lessons: move points and vectors, change a number and watch what happens.</p>
+          </div>
+          <div class="how-cell">
+            <h3>Practise with instant feedback</h3>
+            <p>Every lesson has auto-checked problems and a short quiz, with hints and worked solutions when you are stuck.</p>
+          </div>
+          <div class="how-cell">
+            <h3>Optional Python in the browser</h3>
+            <p>Live Python cells with NumPy. Python loads on your first run; you never install anything.</p>
+          </div>
+          <div class="how-cell">
+            <h3>Free, no sign-up</h3>
+            <p>No account needed. Your progress is saved in your own browser, on your device.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tools">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Tools</div>
+            <h2 class="section-title">Play with the ideas directly</h2>
+          </div>
+          <a class="btn" href="{LEARN_URL}practice/">Practice problems →</a>
+        </div>
+        <div class="tool-row">{tool_cards}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-cta">
+      <div class="container cta-inner">
+        <h2 class="section-title">New here? Start with the introduction.</h2>
+        <p class="section-sub">What an LLM is, and why understanding one needs this math. Then go straight to Track 1.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="{LEARN_URL}">Start learning →</a>
+          <a class="btn" href="{LEARN_URL}preface/">Read the introduction</a>
+        </div>
       </div>
     </section>"""
 
+    home_desc = (
+        "Free, visual lessons on the math behind AI: from school arithmetic to linear algebra, calculus, "
+        "probability, machine learning and how LLMs work. No install, no sign-up."
+    )
     home_ld = [
         {
             "@context": "https://schema.org",
             "@type": "Organization",
+            "@id": f"{SITE_URL}/#organization",
             "name": SITE_NAME,
-            "url": SITE_URL,
+            "url": f"{SITE_URL}/",
             "logo": f"{SITE_URL}/assets/logo-512.png",
+            "description": home_desc,
             "sameAs": [
+                LEARN_REPO,
                 "https://github.com/martianacademy",
                 "https://x.com/AcademyMartian",
-                "https://pypi.org/project/phobos-stream/",
-                "https://pypi.org/project/deimos-stream/",
             ],
         },
         {
             "@context": "https://schema.org",
-            "@type": "ItemList",
-            "name": "Martian Academy Open-Source Projects",
-            "itemListElement": [
-                {
-                    "@type": "SoftwareSourceCode",
-                    "position": idx + 1,
-                    "name": p["name"],
-                    "description": p["description"],
-                    "codeRepository": p["github_url"],
-                    "url": p["live_url"] or p["github_url"],
-                }
-                for idx, p in enumerate(projects)
-            ],
+            "@type": "WebSite",
+            "@id": f"{SITE_URL}/#website",
+            "name": SITE_NAME,
+            "url": f"{SITE_URL}/",
+            "inLanguage": "en",
+            "description": home_desc,
+            "publisher": {"@id": f"{SITE_URL}/#organization"},
         },
     ]
     (ROOT_DIR / "index.html").write_text(
         _page_shell(
-            title="Martian Academy — Autonomous AI Agents & Zero-VRAM Inference Systems",
-            description="Open-source AI systems engineering lab building Olympus Coder, PhobosStream (Zero-VRAM Diffusion), DeimosStream (Sparse MoE Paging), and developer tools.",
+            title="Martian Academy — Learn the Math Behind AI, Free and Visual",
+            description=home_desc,
             canonical_path="/",
             og_type="website",
             json_ld=home_ld,
             body_html=home_body,
-            active_nav="home",
         ),
         encoding="utf-8",
     )
 
     # 4. Sitemap, Robots.txt, RSS 2.0 Feed, .nojekyll
     write_seo_feeds(ROOT_DIR, SITE_URL, SITE_NAME, posts)
-    print(f"Built {len(projects)} projects and {len(posts)} articles -> {ROOT_DIR}")
+    print(f"Built homepage ({len(tracks)} tracks, {sum(t['lessons'] for t in tracks)} lessons) and {len(posts)} unlinked articles -> {ROOT_DIR}")
 
 
 if __name__ == "__main__":

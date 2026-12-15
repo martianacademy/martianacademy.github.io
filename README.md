@@ -1,28 +1,28 @@
 # martianacademy.github.io
 
-Official static website & engineering journal for [**Martian Academy**](https://martianacademy.github.io) — showcasing open-source AI agent infrastructure (`Olympus Coder`, `oly CLI`), low-VRAM streaming engines (`PhobosStream`, `DeimosStream`, `ComfyUI-PhobosStream`), and problem-and-solution systems engineering articles.
+Root website of [**Martian Academy**](https://martianacademy.github.io): free, visual, from-zero lessons on the math behind AI.
+The homepage is the front door of [Martian Academy Learn](https://martianacademy.github.io/learn/) (separate repo
+[`martianacademy/learn`](https://github.com/martianacademy/learn)): school arithmetic → linear algebra → calculus →
+probability → machine learning → how LLMs work, in short interactive lessons that run in the browser.
 
-## Publishing a New Article (30 Seconds)
+## How the site is built
 
-1. Add a new Markdown file inside `posts/YYYY-MM-DD-your-slug.md`:
-   ```markdown
-   ---
-   title: "Your Problem & Solution Engineering Title"
-   slug: "your-slug"
-   date: "2026-11-28"
-   author: "Suru · Martian Academy"
-   summary: "140–160 character technical summary used for meta description, OpenGraph, and RSS."
-   tags: ["CUDA", "PyTorch", "Systems"]
-   ---
+GitHub Actions (`.github/workflows/pages.yml`) runs `python3 scripts/build_site.py` (zero external dependencies) and
+deploys the repo root. The build writes:
 
-   Your Markdown content, tables, and code blocks here...
-   ```
-2. Push to `main` (or create the file directly in GitHub's web editor!).
-   GitHub Actions automatically runs `python3 scripts/build_site.py` (zero external dependencies) to pre-render:
-   - `/articles/<slug>/index.html` (with Schema.org `TechArticle` + `BreadcrumbList` JSON-LD & OpenGraph tags)
-   - `/index.html` & `/articles/index.html`
-   - `/sitemap.xml`, `/robots.txt`, and `/feed.xml` (RSS 2.0)
+- `/index.html` — the learning homepage. Track cards come from `data/learn_tracks.json`.
+- `/sitemap.xml` (homepage only), `/robots.txt` (lists this sitemap **and** `/learn/sitemap.xml`), `/feed.xml`, `.nojekyll`.
+- `/articles/<slug>/index.html` and `/articles/index.html` from `posts/*.md`. These older articles stay published at
+  their URLs so links keep working, but they are not linked from the site or listed in the sitemap.
 
-## Adding or Updating a Project
+Run the same command locally to preview: `python3 scripts/build_site.py`, then `python3 -m http.server`.
 
-Edit `data/projects.json` and push to `main` (or run `python3 scripts/build_site.py` locally to preview).
+## Updating the course cards
+
+`data/learn_tracks.json` mirrors the tracks in the learn repo's `content/course.js` (slug, title, blurb, number of
+ready lessons). When a track or lesson count changes there, update this file. Track URLs are `/learn/tracks/<slug>/`.
+
+## Do not remove
+
+- The Google Search Console `google-site-verification` meta tag in `scripts/build_site.py` (the property is verified with it).
+- The two `Sitemap:` lines in `robots.txt` (written by `scripts/seo_feeds.py`).

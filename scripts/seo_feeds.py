@@ -10,10 +10,10 @@ from typing import Any, Dict, List
 
 def write_seo_feeds(root_dir: Path, site_url: str, site_name: str, posts: List[Dict[str, Any]]) -> None:
     """Write `sitemap.xml`, `robots.txt`, `feed.xml` (RSS 2.0), and `.nojekyll` to `root_dir`."""
-    today = posts[0]["date"] if posts else datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    urls = [(f"{site_url}/", today, "1.0"), (f"{site_url}/articles/", today, "0.9")] + [
-        (f"{site_url}/articles/{p['slug']}/", p["date"], "0.8") for p in posts
-    ]
+    # Root sitemap = the learning homepage only. The older /articles/ pages stay published (no noindex)
+    # but are deliberately left out; the course pages are in /learn/sitemap.xml (listed in robots.txt).
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    urls = [(f"{site_url}/", today, "1.0")]
     sitemap_items = "\n".join(
         f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>{mod}</lastmod>\n    <priority>{prio}</priority>\n  </url>"
         for loc, mod, prio in urls

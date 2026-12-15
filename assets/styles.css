@@ -201,6 +201,19 @@ a:focus-visible, button:focus-visible {
   box-shadow: 0 0 24px rgba(238, 106, 62, 0.16);
 }
 
+.btn-primary {
+  color: #fff;
+  font-weight: 600;
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.btn-primary:hover {
+  color: #fff;
+  border-color: #f37f57;
+  background: #f37f57;
+  box-shadow: 0 0 24px rgba(238, 106, 62, 0.22);
+}
+
 /* Telemetry Strip */
 .stats-strip {
   display: grid;
@@ -396,6 +409,64 @@ a:focus-visible, button:focus-visible {
 .j-read { font-family: var(--mono); font-size: 0.78rem; color: var(--text-dim); white-space: nowrap; }
 .journal-row:hover .j-read { color: var(--accent); }
 
+/* Learning homepage: track cards, how-it-works, tools, closing call to action */
+.track-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.t-card, .tool-card {
+  display: block;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px 24px;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+.t-card:hover, .tool-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent-line);
+  transform: translateY(-2px);
+}
+.t-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.t-num { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.t-count {
+  font-family: var(--mono);
+  font-size: 0.71rem;
+  color: var(--text-sec);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.t-title { margin: 0 0 6px; font-size: 1.12rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+.t-blurb { margin: 0; font-size: 0.87rem; color: var(--text-sec); line-height: 1.6; }
+
+.how-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-card);
+}
+.how-cell { padding: 24px 22px; border-right: 1px solid var(--line); }
+.how-cell:last-child { border-right: none; }
+.how-cell h3 { margin: 0 0 8px; font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+.how-cell p { margin: 0; font-size: 0.87rem; color: var(--text-sec); line-height: 1.6; }
+
+.tool-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.tool-name { margin: 0 0 6px; font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+.tool-name span { color: var(--text-dim); transition: color 0.16s ease; }
+.tool-card:hover .tool-name span { color: var(--accent); }
+.tool-desc { margin: 0; font-size: 0.86rem; color: var(--text-sec); line-height: 1.6; }
+
+.section-cta { border-bottom: none; }
+.cta-inner .section-sub { margin-bottom: 24px; }
+
 /* Long-Form Article Layout + Sticky TOC */
 .article-layout {
   display: grid;
@@ -469,13 +540,22 @@ a:focus-visible, button:focus-visible {
 .footer-links a:hover { color: var(--accent); }
 
 @media (max-width: 960px) {
-  .bento-grid, .tool-grid, .stats-strip { grid-template-columns: repeat(2, 1fr); }
+  .bento-grid, .tool-grid, .stats-strip, .track-grid, .how-grid, .tool-row { grid-template-columns: repeat(2, 1fr); }
+  .how-cell { border-bottom: 1px solid var(--line); }
+  .how-cell:nth-child(2n) { border-right: none; }
+  .how-cell:nth-last-child(-n+2) { border-bottom: none; }
   .stat-cell { border-bottom: 1px solid var(--line); }
   .article-layout { grid-template-columns: 1fr; }
   .toc-aside { display: none; }
 }
 @media (max-width: 640px) {
-  .bento-grid, .tool-grid, .stats-strip, .journal-row { grid-template-columns: 1fr; gap: 12px; }
+  .bento-grid, .tool-grid, .stats-strip, .journal-row, .track-grid, .tool-row { grid-template-columns: 1fr; gap: 12px; }
+  .how-grid { grid-template-columns: 1fr; }
+  .how-cell { border-right: none; border-bottom: 1px solid var(--line); }
+  .how-cell:nth-last-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .how-cell:last-child { border-bottom: none; }
+  .stats-strip { grid-template-columns: repeat(2, 1fr); gap: 0; }
+  .stat-cell:nth-child(2n) { border-right: none; }
   .hero { padding: 60px 0 44px; }
   .nav-inner { height: auto; padding-top: 12px; padding-bottom: 12px; flex-wrap: wrap; row-gap: 8px; }
   .nav-links { flex-wrap: wrap; gap: 2px; margin-left: -7px; }

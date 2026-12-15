@@ -1,0 +1,65 @@
+[
+  {
+    "num": 1,
+    "slug": "foundations",
+    "title": "Foundations",
+    "blurb": "Numbers, the coordinate plane, graphs and straight lines. Start here if math feels rusty.",
+    "lessons": 5
+  },
+  {
+    "num": 2,
+    "slug": "vectors",
+    "title": "Vectors",
+    "blurb": "Arrows, lists of numbers and the dot product — the language of data and embeddings.",
+    "lessons": 7
+  },
+  {
+    "num": 3,
+    "slug": "matrices",
+    "title": "Matrices",
+    "blurb": "Tables of numbers that transform space — and run every neural network layer.",
+    "lessons": 9
+  },
+  {
+    "num": 4,
+    "slug": "linear-algebra-for-ml",
+    "title": "Linear algebra for ML",
+    "blurb": "The tools machine learning uses every day: least squares, eigenvectors, SVD and PCA.",
+    "lessons": 7
+  },
+  {
+    "num": 5,
+    "slug": "calculus-for-ml",
+    "title": "Calculus for ML",
+    "blurb": "Just enough calculus to understand how models learn.",
+    "lessons": 5
+  },
+  {
+    "num": 6,
+    "slug": "probability-for-ml",
+    "title": "Probability for ML",
+    "blurb": "Averages, spread, distributions, softmax and cross-entropy.",
+    "lessons": 4
+  },
+  {
+    "num": 7,
+    "slug": "machine-learning",
+    "title": "Machine learning",
+    "blurb": "Train real models in your browser: regression, classification and neural networks.",
+    "lessons": 8
+  },
+  {
+    "num": 8,
+    "slug": "modern-ai",
+    "title": "Modern AI",
+    "blurb": "Embeddings, attention and a tiny transformer, built from the pieces you learned.",
+    "lessons": 5
+  },
+  {
+    "num": 9,
+    "slug": "how-llms-work",
+    "title": "How LLMs work",
+    "blurb": "Follow one prompt through a real tiny transformer: tokens, vectors, attention, the MLP, sampling, training and chat models.",
+    "lessons": 12
+  }
+]
